@@ -1,0 +1,90 @@
+-- U Trnečky – struktura databáze pro MySQL 5.7+ / MariaDB 10.3+
+-- Pouze pro ruční import (phpMyAdmin). Jinak si web tabulky vytvoří sám při prvním načtení,
+-- nebo použijte install/migrate-mysql.php, který vytvoří tabulky a přenese data ze SQLite.
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+CREATE TABLE IF NOT EXISTS meta (
+  k VARCHAR(64) NOT NULL PRIMARY KEY,
+  v TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+CREATE TABLE IF NOT EXISTS events (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  title_cs VARCHAR(200) NOT NULL, title_en VARCHAR(200) NOT NULL DEFAULT '',
+  desc_cs TEXT, desc_en TEXT,
+  category VARCHAR(20) NOT NULL DEFAULT 'other',
+  date DATE NOT NULL, time_from VARCHAR(5) NOT NULL DEFAULT '', time_to VARCHAR(5) NOT NULL DEFAULT '',
+  capacity INT NOT NULL DEFAULT 0, price VARCHAR(100) NOT NULL DEFAULT '',
+  published TINYINT NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+CREATE TABLE IF NOT EXISTS reservations (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  event_id INT UNSIGNED NOT NULL,
+  name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL, phone VARCHAR(40) NOT NULL DEFAULT '',
+  guests INT NOT NULL, note TEXT,
+  status VARCHAR(12) NOT NULL DEFAULT 'new', lang VARCHAR(2) NOT NULL DEFAULT 'cs',
+  created_at DATETIME NOT NULL,
+  KEY idx_res_event (event_id),
+  FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+CREATE TABLE IF NOT EXISTS inquiries (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  type VARCHAR(20) NOT NULL, date DATE NOT NULL, guests INT NOT NULL, catering TINYINT NOT NULL DEFAULT 0,
+  name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL, phone VARCHAR(40) NOT NULL DEFAULT '',
+  message TEXT, status VARCHAR(12) NOT NULL DEFAULT 'new', lang VARCHAR(2) NOT NULL DEFAULT 'cs',
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+CREATE TABLE IF NOT EXISTS menu_categories (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(10) NOT NULL,
+  name_cs VARCHAR(120) NOT NULL, name_en VARCHAR(120) NOT NULL DEFAULT '',
+  sort INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+CREATE TABLE IF NOT EXISTS menu_items (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  category_id INT UNSIGNED NOT NULL,
+  name_cs VARCHAR(200) NOT NULL, name_en VARCHAR(200) NOT NULL DEFAULT '',
+  desc_cs VARCHAR(400) NOT NULL DEFAULT '', desc_en VARCHAR(400) NOT NULL DEFAULT '',
+  amount VARCHAR(40) NOT NULL DEFAULT '', price INT NOT NULL DEFAULT 0,
+  allergens VARCHAR(60) NOT NULL DEFAULT '',
+  active TINYINT NOT NULL DEFAULT 1, sort INT NOT NULL DEFAULT 0,
+  KEY idx_items_cat (category_id),
+  FOREIGN KEY (category_id) REFERENCES menu_categories(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+CREATE TABLE IF NOT EXISTS table_bookings (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  date DATE NOT NULL, time VARCHAR(5) NOT NULL, duration INT NOT NULL, guests INT NOT NULL,
+  name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL, phone VARCHAR(40) NOT NULL DEFAULT '',
+  note TEXT, status VARCHAR(12) NOT NULL DEFAULT 'new', lang VARCHAR(2) NOT NULL DEFAULT 'cs',
+  created_at DATETIME NOT NULL,
+  KEY idx_tb_date (date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+CREATE TABLE IF NOT EXISTS gallery (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  file VARCHAR(200) NOT NULL, thumb VARCHAR(200) NOT NULL,
+  width INT NOT NULL DEFAULT 0, height INT NOT NULL DEFAULT 0,
+  caption_cs VARCHAR(200) NOT NULL DEFAULT '', caption_en VARCHAR(200) NOT NULL DEFAULT '',
+  sort INT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+CREATE TABLE IF NOT EXISTS admins (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL UNIQUE, password VARCHAR(255) NOT NULL,
+  notify TINYINT NOT NULL DEFAULT 1, last_login DATETIME NULL, created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
+-- struktura odpovídá verzi 6; web pak tabulky znovu nevytváří
+INSERT INTO meta (k, v) VALUES ('schema', '6') ON DUPLICATE KEY UPDATE v = VALUES(v);
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- První účet správce vytvoříte na adrese /admin/ (instalační klíč z config.php).

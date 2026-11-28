@@ -1,0 +1,30 @@
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+# Neveřejné soubory
+<FilesMatch "^(config\.php|README\.md|router\.php|.*\.sqlite.*)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/(.*/)?(data|inc)(/|$)
+
+# Adresy bez .php: /rezervace -> rezervace.php (administrace /admin/ zůstává beze změny)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # staré odkazy /index.php a /index -> / (301, jen GET, mimo administraci)
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+index(\.php)?[\s?]
+  RewriteRule ^index(\.php)?$ / [R=301,L]
+
+  # staré odkazy /stranka.php -> /stranka (301, jen GET, mimo administraci)
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+([a-z0-9-]+)\.php[\s?]
+  RewriteRule ^([a-z0-9-]+)\.php$ /%1 [R=301,L]
+
+  # /stranka -> stranka.php (interně, adresa v prohlížeči zůstává bez .php)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.php -f
+  RewriteRule ^([a-z0-9-]+)$ $1.php [L]
+</IfModule>

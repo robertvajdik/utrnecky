@@ -1,0 +1,551 @@
+<?php
+declare(strict_types=1);
+
+const LANGS = ['cs', 'en'];
+const EVENT_CATEGORIES = ['christmas', 'tasting', 'party', 'other'];
+const INQUIRY_TYPES = ['christmas', 'corporate', 'birthday', 'family', 'other'];
+const STATUSES = ['new', 'confirmed', 'cancelled'];
+const ALLERGENS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+
+/** Config value; contact details and open days can be overridden in admin → Nastavení. */
+function cfg(string $key)
+{
+    if (in_array($key, ['address', 'contact_name', 'phone', 'whatsapp', 'email', 'map_query'], true)) {
+        $v = setting($key);
+        if (is_string($v) && $v !== '') {
+            return $v;
+        }
+    }
+    if ($key === 'open_days') {
+        return array_keys(array_filter(opening_hours(), fn($d) => $d['open']));
+    }
+    return $GLOBALS['config'][$key] ?? null;
+}
+
+/* ---------- admin settings (stored as JSON in meta table) ---------- */
+
+function settings(bool $reload = false): array
+{
+    static $s = null;
+    if ($s === null || $reload) {
+        $s = json_decode(meta_get('settings') ?? '{}', true) ?: [];
+    }
+    return $s;
+}
+
+function setting(string $key, $default = null)
+{
+    return settings()[$key] ?? $default;
+}
+
+function save_settings(array $new): void
+{
+    meta_set('settings', json_encode(array_merge(settings(), $new), JSON_UNESCAPED_UNICODE));
+    settings(true);
+}
+
+/** [1..7 => ['open' => bool, 'from' => 'HH:MM', 'to' => 'HH:MM']] (1 = Monday) */
+function opening_hours(): array
+{
+    $hours = [];
+    foreach (range(1, 7) as $d) {
+        $hours[$d] = $d <= 4
+            ? ['open' => true, 'from' => '10:30', 'to' => '16:00']   // po–čt
+            : ['open' => true, 'from' => '13:00', 'to' => '22:00'];  // pá–ne
+    }
+    $saved = setting('hours');
+    if (is_array($saved)) {
+        foreach ($hours as $d => $_) {
+            $x = $saved[$d] ?? $saved[(string) $d] ?? null;
+            if (is_array($x)) {
+                $hours[$d] = ['open' => !empty($x['open']), 'from' => (string) ($x['from'] ?? ''), 'to' => (string) ($x['to'] ?? '')];
+            }
+        }
+    }
+    return $hours;
+}
+
+/** Consecutive days with identical hours merged: [[label, time, isOpen], ...] */
+function hours_lines(): array
+{
+    $lines = [];
+    $group = null;
+    foreach (opening_hours() as $d => $h) {
+        $sig = $h['open'] ? $h['from'] . '-' . $h['to'] : 'closed';
+        if ($group && $group['sig'] === $sig) {
+            $group['to'] = $d;
+            continue;
+        }
+        if ($group) $lines[] = $group;
+        $group = ['sig' => $sig, 'from' => $d, 'to' => $d, 'h' => $h];
+    }
+    $lines[] = $group;
+    return array_map(fn($g) => [
+        t('day.' . $g['from']) . ($g['to'] !== $g['from'] ? ' – ' . t('day.' . $g['to']) : ''),
+        $g['h']['open'] ? $g['h']['from'] . ' – ' . $g['h']['to'] : t('info.closed'),
+        $g['h']['open'],
+    ], $lines);
+}
+
+function hours_html(string $class = 'hours'): string
+{
+    $out = '<dl class="' . e($class) . '">';
+    foreach (hours_lines() as [$days, $time, $open]) {
+        $out .= '<div><dt>' . e($days) . '</dt><dd' . ($open ? '' : ' class="closed"') . '>' . e($time) . '</dd></div>';
+    }
+    $out .= '</dl>';
+    $note = loc(settings(), 'hours_note');
+    return $out . ($note !== '' ? '<p class="hours-note">' . e($note) . '</p>' : '');
+}
+
+/** Active temporary closure (holiday etc.) or null. ['until' => ?date, 'message' => string] */
+function closure(?string $day = null): ?array
+{
+    $day ??= today();
+    $s = settings();
+    if (empty($s['closed_on'])) {
+        return null;
+    }
+    $from = (string) ($s['closed_from'] ?? '');
+    $to = (string) ($s['closed_to'] ?? '');
+    if (($from !== '' && $day < $from) || ($to !== '' && $day > $to)) {
+        return null;
+    }
+    return ['from' => $from, 'until' => $to, 'message' => loc($s, 'closed_msg')];
+}
+
+/** Upcoming closure that should be announced (active now or starting within 14 days). */
+function closure_notice(): ?array
+{
+    $s = settings();
+    if (empty($s['closed_on'])) {
+        return null;
+    }
+    $to = (string) ($s['closed_to'] ?? '');
+    if ($to !== '' && $to < today()) {
+        return null;
+    }
+    $from = (string) ($s['closed_from'] ?? '');
+    if ($from !== '' && $from > date('Y-m-d', strtotime('+14 days'))) {
+        return null;
+    }
+    return ['from' => $from, 'until' => $to, 'message' => loc($s, 'closed_msg'), 'active' => closure() !== null];
+}
+
+function closure_text(array $c): string
+{
+    $d = fn($ymd) => date('j. n. Y', strtotime($ymd));
+    if ($c['from'] !== '' && $c['until'] !== '') {
+        $txt = t('closed.range', ['from' => $d($c['from']), 'to' => $d($c['until'])]);
+    } elseif ($c['until'] !== '') {
+        $txt = t('closed.until', ['to' => $d($c['until'])]);
+    } elseif ($c['from'] !== '' && $c['from'] > today()) {
+        $txt = t('closed.from', ['from' => $d($c['from'])]);
+    } else {
+        $txt = t('closed.now');
+    }
+    return $txt . ($c['message'] !== '' ? ' ' . $c['message'] : '');
+}
+
+function map_query(): string
+{
+    $q = (string) setting('map_query', '');
+    if ($q !== '') {
+        return $q;
+    }
+    $addr = (string) setting('address', '');
+    return $addr !== '' ? cfg('site_name') . ', ' . $addr : (string) $GLOBALS['config']['map_query'];
+}
+
+/* ---------- reCAPTCHA v3 ---------- */
+
+function recaptcha_site_key(): string
+{
+    return trim((string) setting('recaptcha_site', '')) !== '' && trim((string) setting('recaptcha_secret', '')) !== ''
+        ? trim((string) setting('recaptcha_site')) : '';
+}
+
+/** Script + hidden field for a form; the form needs data-recaptcha="action". */
+function recaptcha_tags(): string
+{
+    $key = recaptcha_site_key();
+    if ($key === '') {
+        return '';
+    }
+    return '<input type="hidden" name="g-recaptcha-response" value="">'
+         . '<script src="https://www.google.com/recaptcha/api.js?render=' . e(urlencode($key)) . '&amp;hl=' . lang() . '" async defer></script>';
+}
+
+/** True when reCAPTCHA is disabled, or the token is valid with a human-like score. */
+function recaptcha_ok(string $action): bool
+{
+    if (recaptcha_site_key() === '') {
+        return true;
+    }
+    $token = $_POST['g-recaptcha-response'] ?? '';
+    if (!is_string($token) || $token === '') {
+        return false;
+    }
+    $payload = http_build_query(['secret' => trim((string) setting('recaptcha_secret')), 'response' => $token, 'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '']);
+    $ch = curl_init('https://www.google.com/recaptcha/api/siteverify');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8]);
+    $res = curl_exec($ch);
+    curl_close($ch);
+    if (!is_string($res)) {
+        return true; // Google unreachable – don't block real guests; CSRF + honeypot still apply
+    }
+    $r = json_decode($res, true);
+    return !empty($r['success']) && ($r['action'] ?? '') === $action && (float) ($r['score'] ?? 0) >= (float) setting('recaptcha_score', 0.5);
+}
+
+/** Social icons (Instagram, Facebook) for links set in admin → Nastavení. */
+function social_links(string $class = 'social'): string
+{
+    $icons = [
+        'instagram' => ['Instagram', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="fill"/></svg>'],
+        'facebook'  => ['Facebook', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>'],
+    ];
+    $out = '';
+    foreach ($icons as $key => [$label, $svg]) {
+        $url = (string) setting($key, '');
+        if ($url !== '' && preg_match('~^https://~', $url)) {
+            $out .= '<a href="' . e($url) . '" target="_blank" rel="noopener" aria-label="' . $label . '" title="' . $label . '">' . $svg . '</a>';
+        }
+    }
+    return $out !== '' ? '<span class="social ' . e($class) . '">' . $out . '</span>' : '';
+}
+
+function ga_id(): string
+{
+    $id = (string) setting('ga_id', '');
+    return preg_match('/^G-[A-Z0-9]{4,20}$/', $id) ? $id : '';
+}
+
+/* ---------- SEO: base URL, sitemap, robots ---------- */
+
+function detected_base_url(): string
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    $host = preg_replace('/[^a-zA-Z0-9.\-:\[\]]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
+    $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    if (str_ends_with($dir, '/admin')) {
+        $dir = substr($dir, 0, -6);
+    }
+    return ($https ? 'https' : 'http') . '://' . $host . $dir;
+}
+
+function site_url(): string
+{
+    $u = rtrim((string) setting('site_url', ''), '/');
+    return $u !== '' ? $u : detected_base_url();
+}
+
+function with_lang(string $url, string $l): string
+{
+    return $url . (str_contains($url, '?') ? '&' : '?') . 'lang=' . $l;
+}
+
+function build_sitemap(): string
+{
+    $base = site_url() . '/';
+    $pages = [['', 'weekly', '1.0'], ['rezervace', 'weekly', '0.9'], ['menu', 'monthly', '0.9'],
+              ['events', 'weekly', '0.8'], ['private', 'monthly', '0.7'], ['gdpr', 'yearly', '0.2']];
+    if (q_val('SELECT COUNT(*) FROM gallery')) {
+        $pages[] = ['galerie', 'monthly', '0.6'];
+    }
+    foreach (q_all('SELECT id FROM events WHERE published = 1 AND date >= ? ORDER BY date', [today()]) as $ev) {
+        $pages[] = ['event?id=' . $ev['id'], 'weekly', '0.6'];
+    }
+    $x = fn(string $s) => htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
+    foreach ($pages as [$path, $freq, $prio]) {
+        foreach (LANGS as $l) {
+            $xml .= "  <url>\n    <loc>" . $x(with_lang($base . $path, $l)) . "</loc>\n";
+            foreach (LANGS as $alt) {
+                $xml .= '    <xhtml:link rel="alternate" hreflang="' . $alt . '" href="' . $x(with_lang($base . $path, $alt)) . '"/>' . "\n";
+            }
+            $xml .= "    <changefreq>$freq</changefreq>\n    <priority>$prio</priority>\n  </url>\n";
+        }
+    }
+    return $xml . "</urlset>\n";
+}
+
+/** Writes sitemap.xml (+ robots.txt unless it was edited by hand). Returns false when the web root is not writable. */
+function write_sitemap(): bool
+{
+    $ok = @file_put_contents(ROOT . '/sitemap.xml', build_sitemap(), LOCK_EX) !== false;
+    $robots = ROOT . '/robots.txt';
+    if (!is_file($robots) || str_contains((string) file_get_contents($robots), '# generated')) {
+        @file_put_contents($robots, seo_noindex()
+            ? "# generated by U Trnečky admin – web je skrytý před vyhledávači\nUser-agent: *\nDisallow: /\n"
+            : "# generated by U Trnečky admin\nUser-agent: *\nDisallow: /admin/\nDisallow: /install/\n\nSitemap: " . site_url() . "/sitemap.xml\n");
+    }
+    if ($ok) {
+        save_settings(['sitemap_at' => date('Y-m-d H:i:s')]);
+    }
+    return $ok;
+}
+
+function e($s): string
+{
+    return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/* ---------- language ---------- */
+
+function lang(): string
+{
+    static $lang = null;
+    if ($lang !== null) {
+        return $lang;
+    }
+    if (isset($_GET['lang']) && in_array($_GET['lang'], LANGS, true)) {
+        $_SESSION['lang'] = $_GET['lang'];
+    }
+    if (empty($_SESSION['lang'])) {
+        $accept = strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+        $_SESSION['lang'] = ($accept !== '' && !str_starts_with($accept, 'cs') && !str_starts_with($accept, 'sk')) ? 'en' : 'cs';
+    }
+    return $lang = $_SESSION['lang'];
+}
+
+function t(string $key, array $vars = []): string
+{
+    static $dict = [];
+    $l = lang();
+    $dict[$l] ??= require ROOT . "/inc/lang/$l.php";
+    $s = $dict[$l][$key] ?? $key;
+    foreach ($vars as $k => $v) {
+        $s = str_replace('{' . $k . '}', (string) $v, $s);
+    }
+    return $s;
+}
+
+/** Localised DB field: falls back to Czech when the English text is empty. */
+function loc(array $row, string $field): string
+{
+    $v = (string) ($row[$field . '_' . lang()] ?? '');
+    return $v !== '' ? $v : (string) ($row[$field . '_cs'] ?? '');
+}
+
+function lang_url(string $l): string
+{
+    $q = $_GET;
+    $q['lang'] = $l;
+    return '?' . http_build_query($q);
+}
+
+/* ---------- formatting ---------- */
+
+function fmt_date(string $ymd, bool $withYear = true): string
+{
+    $ts = strtotime($ymd);
+    if (lang() === 'en') {
+        return date($withYear ? 'l, j F Y' : 'l, j F', $ts);
+    }
+    $days = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
+    $months = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+    return $days[(int) date('w', $ts)] . ' ' . date('j', $ts) . '. ' . $months[(int) date('n', $ts) - 1] . ($withYear ? ' ' . date('Y', $ts) : '');
+}
+
+function fmt_month_short(string $ymd): string
+{
+    $ts = strtotime($ymd);
+    if (lang() === 'en') {
+        return date('M', $ts);
+    }
+    return ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'][(int) date('n', $ts) - 1];
+}
+
+function fmt_weekday(string $ymd): string
+{
+    $ts = strtotime($ymd);
+    if (lang() === 'en') {
+        return date('l', $ts);
+    }
+    return ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'][(int) date('w', $ts)];
+}
+
+function fmt_price(int $p): string
+{
+    return number_format($p, 0, ',', ' ') . ' Kč';
+}
+
+function fmt_time_range(array $ev): string
+{
+    return trim($ev['time_from'] . ($ev['time_to'] !== '' ? ' – ' . $ev['time_to'] : ''));
+}
+
+/* ---------- security & flow ---------- */
+
+function csrf_token(): string
+{
+    return $_SESSION['csrf'] ??= bin2hex(random_bytes(16));
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_valid(): bool
+{
+    return isset($_POST['csrf']) && is_string($_POST['csrf']) && hash_equals(csrf_token(), $_POST['csrf']);
+}
+
+function post(string $key, int $max = 2000): string
+{
+    $v = $_POST[$key] ?? '';
+    return is_string($v) ? mb_substr(trim($v), 0, $max) : '';
+}
+
+function flash(string $type, string $msg): void
+{
+    $_SESSION['flash'][] = [$type, $msg];
+}
+
+function flashes(): array
+{
+    $f = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $f;
+}
+
+function redirect(string $url): never
+{
+    header('Location: ' . $url, true, 303);
+    exit;
+}
+
+function not_found(): never
+{
+    http_response_code(404);
+    $title = t('notfound.title');
+    require ROOT . '/inc/header.php';
+    echo '<section class="section"><div class="wrap narrow center"><h1 class="h2">' . e(t('notfound.title')) . '</h1><p>' . e(t('notfound.text')) . '</p><p><a class="btn" href="./">' . e(t('nav.home')) . '</a></p></div></section>';
+    require ROOT . '/inc/footer.php';
+    exit;
+}
+
+/* ---------- domain ---------- */
+
+function today(): string
+{
+    return date('Y-m-d');
+}
+
+function upcoming_events(int $limit = 0): array
+{
+    $sql = 'SELECT e.*, COALESCE((SELECT SUM(guests) FROM reservations r WHERE r.event_id = e.id AND r.status <> \'cancelled\'), 0) AS booked
+            FROM events e WHERE e.published = 1 AND e.date >= ? ORDER BY e.date, e.time_from';
+    if ($limit > 0) {
+        $sql .= ' LIMIT ' . $limit;
+    }
+    return q_all($sql, [today()]);
+}
+
+function event_booked(int $eventId): int
+{
+    return (int) q_val("SELECT COALESCE(SUM(guests), 0) FROM reservations WHERE event_id = ? AND status <> 'cancelled'", [$eventId]);
+}
+
+function seats_left(array $ev): int
+{
+    return max(0, (int) $ev['capacity'] - (int) ($ev['booked'] ?? event_booked((int) $ev['id'])));
+}
+
+/** Normalise "1, 3,7" -> "1,3,7" keeping only valid allergen numbers. */
+function clean_allergens(string $s): string
+{
+    $nums = array_unique(array_filter(array_map('intval', preg_split('/[^0-9]+/', $s)), fn($n) => $n >= 1 && $n <= 14));
+    sort($nums);
+    return implode(',', $nums);
+}
+
+/* ---------- mail ---------- */
+
+function send_mail(string $to, string $subject, string $body, ?string $replyTo = null): bool
+{
+    $from = (string) cfg('mail_from');
+    if ($from === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        return false;
+    }
+    // replies go to the guest (admin notifications) or to the venue mailbox (guest confirmations)
+    $replyTo = $replyTo ?: ((string) cfg('mail_reply_to') ?: null);
+    if (!empty(cfg('smtp')['host'])) {
+        return smtp_send($to, $subject, $body, $from, (string) cfg('site_name'), $replyTo);
+    }
+    $headers = [
+        'From: ' . mb_encode_mimeheader(cfg('site_name')) . " <$from>",
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+    ];
+    if ($replyTo && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+        $headers[] = "Reply-To: $replyTo";
+    }
+    // -f sets the envelope sender (better delivery / SPF on most hosts)
+    return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, implode("\r\n", $headers), '-f' . $from);
+}
+
+const NOTIFY_TYPES = ['table' => 'Rezervace stolu', 'event' => 'Rezervace na akci', 'inquiry' => 'Poptávka soukromé akce'];
+
+/** E-mails of admins who want notifications (admin → Správci); falls back to notify_email in config.php. */
+function admin_emails(): array
+{
+    $list = array_column(q_all('SELECT email FROM admins WHERE notify = 1 ORDER BY id'), 'email');
+    if (!$list && cfg('notify_email')) {
+        $list = [(string) cfg('notify_email')];
+    }
+    return array_values(array_unique($list));
+}
+
+/** Send a notification to every admin (each gets their own e-mail). Returns how many were sent. */
+function notify_admins(string $type, string $subject, string $body, ?string $replyTo = null, string $adminPath = ''): int
+{
+    $types = setting('notify_types');
+    if (is_array($types) && !in_array($type, $types, true)) {
+        return 0;
+    }
+    if ($adminPath !== '') {
+        $body .= "\n--\nOtevřít v administraci: " . site_url() . '/admin/' . $adminPath . "\n";
+    }
+    $sent = 0;
+    foreach (admin_emails() as $to) {
+        $sent += send_mail($to, '[' . cfg('site_name') . '] ' . $subject, $body, $replyTo) ? 1 : 0;
+    }
+    return $sent;
+}
+
+/**
+ * E-mail / phone link hidden from spam bots: the real value is stored reversed + base64
+ * and decoded by assets/js/main.js. Without JavaScript a readable fallback is shown.
+ */
+function protected_contact(string $type, string $class = ''): string
+{
+    $v = trim((string) cfg($type));
+    if ($v === '') {
+        return '';
+    }
+    if ($type === 'whatsapp') {
+        // click-to-chat link; the number stays encoded in the page like phone / e-mail
+        $href = 'https://wa.me/' . preg_replace('/[^0-9]/', '', $v);
+        return '<a class="protected wa-link ' . e($class) . '" href="#" target="_blank" rel="nofollow noopener" data-x="' . base64_encode(strrev($href))
+             . '" data-y="' . base64_encode(strrev('WhatsApp')) . '">WhatsApp</a>';
+    }
+    $href = $type === 'email' ? 'mailto:' . $v : 'tel:' . preg_replace('/[^+0-9]/', '', $v);
+    if ($type === 'email') {
+        $fallback = lang() === 'en' ? str_replace(['@', '.'], [' (at) ', ' (dot) '], $v) : str_replace(['@', '.'], [' (zavináč) ', ' (tečka) '], $v);
+        $fallback = e($fallback);
+    } else {
+        $fallback = implode('', array_map(fn($c) => '&#' . mb_ord($c) . ';', mb_str_split($v)));
+    }
+    return '<a class="protected ' . e($class) . '" href="#" rel="nofollow" data-x="' . base64_encode(strrev($href)) . '" data-y="' . base64_encode(strrev($v)) . '">' . $fallback . '</a>';
+}
+
+/** Address on two lines: "Mariánské náměstí 77<br>686 01 Uherské Hradiště" (split at the first comma). */
+function address_html(): string
+{
+    return implode('<br>', array_map(fn($p) => e(trim($p)), explode(',', (string) cfg('address'), 2)));
+}
