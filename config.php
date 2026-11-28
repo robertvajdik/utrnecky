@@ -37,7 +37,7 @@ return [
 
     // Databáze: 'sqlite' (bez instalace) nebo 'mysql'
     'db' => [
-        'driver' => 'sqlite',
+        'driver' => 'mysql',
         'path'   => __DIR__ . '/data/utrnecky.sqlite',
         // pro MySQL / MariaDB:
         'host' => '127.0.0.1',

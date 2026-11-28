@@ -27,8 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $s = settings();
-$v = fn(string $k) => e($s[$k] ?? '');
-$pg = fn(string $page, string $k) => e(seo_page($page)[$k] ?? '');
+// Until SEO is saved for the first time, fields are prefilled with suggested texts (a deliberately cleared field stays empty).
+$sug = seo_suggestions();
+$v = fn(string $k) => e($s[$k] ?? $sug['site'][$k] ?? '');
+$pg = fn(string $page, string $k) => e(isset($s['seo_pages']) ? (seo_page($page)[$k] ?? '') : ($sug['pages'][$page][$k] ?? ''));
+$pgOpen = fn(string $page) => isset($s['seo_pages']) ? (bool) array_filter(seo_page($page)) : true;
 $langNames = ['cs' => 'Čeština', 'en' => 'English'];
 $pageUrls = ['home' => '', 'booking' => 'rezervace', 'menu' => 'menu', 'events' => 'events', 'private' => 'private', 'gallery' => 'galerie'];
 
@@ -75,7 +78,7 @@ admin_header('SEO', 'seo');
     <h2 class="adm-h2">Jednotlivé stránky</h2>
     <p class="muted small">Nepovinné. U podstránek se k titulku automaticky přidá název webu, např. „Rezervace stolu · U Trnečky – Vinotéka“. U akcí se popis bere z textu akce.</p>
     <?php foreach (SEO_PAGES as $key => $label): ?>
-      <details class="seo-page"<?= array_filter(seo_page($key)) ? ' open' : '' ?>>
+      <details class="seo-page"<?= $pgOpen($key) ? ' open' : '' ?>>
         <summary><strong><?= e($label) ?></strong> <span class="muted small">/<?= e($pageUrls[$key]) ?></span></summary>
         <div class="field-row">
           <?php foreach (LANGS as $l): ?>
