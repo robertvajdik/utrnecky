@@ -68,29 +68,22 @@ if ($q !== '') {
         implode(' ', [voucher_vs($r), $r['name'], $r['email'], $r['phone'], $r['recipient'], $r['codes']])), $needle)));
 }
 
-// export of the current list (filter + search) for Excel: one row per voucher code
-if (($_GET['export'] ?? '') === 'csv') {
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="poukazy-' . date('Y-m-d') . '.csv"');
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF"); // BOM: Excel opens UTF-8 (diacritics) correctly
-    // a value starting with = + - @ would run as a formula in Excel: prefix it with a tab
-    $safe = fn($v) => preg_match('/^[=+\-@]/', (string) $v) ? "\t" . $v : (string) $v;
+// export of the current list (filter + search) to Excel: one row per voucher code
+if (($_GET['export'] ?? '') === 'xlsx') {
     $dt = fn($v) => $v ? date('j. n. Y', strtotime((string) $v)) : '';
-    fputcsv($out, ['Objednávka (VS)', 'Přijato', 'Kód poukazu', 'Uplatněn', 'Hodnota (Kč)', 'Ks v objednávce', 'Celkem objednávka (Kč)', 'Stav', 'Převzetí', 'Platba',
-        'Zaplaceno', 'Odesláno / předáno', 'Platí do', 'Jméno', 'E-mail', 'Telefon', 'Pro koho', 'Vzkaz', 'Poznámka', 'Jazyk'], ';', '"', '');
+    $sheet = [['Objednávka (VS)', 'Přijato', 'Kód poukazu', 'Uplatněn', 'Hodnota (Kč)', 'Ks v objednávce', 'Celkem objednávka (Kč)', 'Stav', 'Převzetí', 'Platba',
+        'Zaplaceno', 'Odesláno / předáno', 'Platí do', 'Jméno', 'E-mail', 'Telefon', 'Pro koho', 'Vzkaz', 'Poznámka', 'Jazyk']];
     foreach ($rows as $r) {
         $used = voucher_redeemed($r);
         foreach (voucher_codes($r) as $code) {
-            fputcsv($out, [voucher_vs($r), date('j. n. Y H:i', strtotime($r['created_at'])), $code, in_array($code, $used, true) ? 'ano' : 'ne',
+            $sheet[] = [(int) voucher_vs($r), date('j. n. Y H:i', strtotime($r['created_at'])), $code, in_array($code, $used, true) ? 'ano' : 'ne',
                 (int) $r['amount'], (int) $r['qty'], voucher_total($r), VOUCHER_STATUSES[$r['status']] ?? $r['status'],
                 $r['delivery'] === 'email' ? 'e-mailem' : 'vyzvednutí', $r['payment'] === 'transfer' ? 'QR / převod' : 'na místě',
                 $dt($r['paid_at']), $dt($r['sent_at']), $dt($r['valid_until']),
-                $safe($r['name']), $safe($r['email']), $safe($r['phone']), $safe($r['recipient']), $safe($r['dedication']), $safe((string) $r['note']), strtoupper($r['lang'])], ';', '"', '');
+                $r['name'], $r['email'], $r['phone'], $r['recipient'], $r['dedication'], (string) $r['note'], strtoupper($r['lang'])];
         }
     }
-    fclose($out);
-    exit;
+    xlsx_download('poukazy-' . date('Y-m-d') . '.xlsx', ['Dárkové poukazy' => $sheet]);
 }
 $counts = array_column(q_all('SELECT status, COUNT(*) AS n FROM vouchers GROUP BY status'), 'n', 'status');
 $pill = ['new' => ' new', 'paid' => ' ok', 'sent' => ' ok', 'redeemed' => '', 'cancelled' => ''];
@@ -156,7 +149,7 @@ admin_header('Dárkové poukazy', 'vouchers');
     <?php if ($q !== ''): ?><a class="small" href="vouchers<?= $filter !== '' ? '?status=' . e($filter) : '' ?>">Zrušit</a><?php endif; ?>
   </form>
   <?php if ($rows): ?>
-    <a class="btn btn-sm btn-outline" href="vouchers?<?= e(http_build_query(array_filter(['export' => 'csv', 'status' => $filter, 'q' => $q]))) ?>" title="Tabulka pro Excel – podle aktuálního filtru">Export CSV / Excel (<?= count($rows) ?>)</a>
+    <a class="btn btn-sm btn-outline" href="vouchers?<?= e(http_build_query(array_filter(['export' => 'xlsx', 'status' => $filter, 'q' => $q]))) ?>" title="Tabulka pro Excel – podle aktuálního filtru">Export do Excelu (<?= count($rows) ?>)</a>
   <?php endif; ?>
 </div>
 

@@ -45,7 +45,7 @@ function gdpr_find(string $email): array
         'table'   => q_all('SELECT id, date, time, duration, guests, name, email, phone, note, status, created_at FROM table_bookings WHERE LOWER(email) = ? ORDER BY date', [$email]),
         'event'   => q_all('SELECT r.id, e.title_cs AS event, e.date, r.guests, r.name, r.email, r.phone, r.note, r.status, r.created_at FROM reservations r JOIN events e ON e.id = r.event_id WHERE LOWER(r.email) = ? ORDER BY e.date', [$email]),
         'inquiry' => q_all('SELECT id, type, date, guests, catering, name, email, phone, message, status, created_at FROM inquiries WHERE LOWER(email) = ? ORDER BY date', [$email]),
-        'voucher' => q_all('SELECT id, amount, qty, codes, delivery, payment, name, email, phone, recipient, dedication, note, status, valid_until, created_at FROM vouchers WHERE LOWER(email) = ? ORDER BY created_at', [$email]),
+        'voucher' => q_all('SELECT id, vs, amount, qty, codes, delivery, payment, name, email, phone, recipient, dedication, note, status, valid_until, created_at FROM vouchers WHERE LOWER(email) = ? ORDER BY created_at', [$email]),
     ];
 }
 

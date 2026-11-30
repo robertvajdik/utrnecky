@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/inc/bootstrap.php';
+require dirname(__DIR__) . '/inc/xlsx.php';
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 

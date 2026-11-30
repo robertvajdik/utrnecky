@@ -7,10 +7,42 @@ $filter = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
 $valid = filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 
 // export of all guests (or only those matching the filter): CSV for Excel, or JSON with every record
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['export_all_csv', 'export_all_json'], true)) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['export_all_csv', 'export_all_json', 'export_all_xlsx'], true)) {
     $filter = mb_substr(trim((string) ($_POST['q'] ?? '')), 0, 100);
     $people = gdpr_people($filter);
     $stamp = date('Y-m-d');
+    if ($_POST['action'] === 'export_all_xlsx') {
+        $dt = fn($v) => $v ? date('j. n. Y', strtotime((string) $v)) : '';
+        $dtm = fn($v) => $v ? date('j. n. Y H:i', strtotime((string) $v)) : '';
+        $st = fn($s) => ['new' => 'Nová', 'confirmed' => 'Potvrzená', 'cancelled' => 'Zrušená'][$s] ?? (VOUCHER_STATUSES[$s] ?? $s);
+        $types = ['christmas' => 'Vánoční večírek', 'corporate' => 'Firemní akce', 'birthday' => 'Narozeniny / oslava', 'family' => 'Rodinná oslava', 'other' => 'Jiné'];
+        $sh = [
+            'Hosté' => [['Jméno', 'E-mail', 'Telefon', 'Rezervace stolů', 'Rezervace na akce', 'Poptávky', 'Poukazy', 'První záznam', 'Poslední záznam']],
+            'Rezervace stolů' => [['Datum', 'Čas', 'Délka (min)', 'Osob', 'Jméno', 'E-mail', 'Telefon', 'Poznámka', 'Stav', 'Vytvořeno']],
+            'Rezervace na akce' => [['Akce', 'Datum akce', 'Míst', 'Jméno', 'E-mail', 'Telefon', 'Poznámka', 'Stav', 'Vytvořeno']],
+            'Poptávky' => [['Typ akce', 'Datum', 'Osob', 'Catering', 'Jméno', 'E-mail', 'Telefon', 'Zpráva', 'Stav', 'Vytvořeno']],
+            'Dárkové poukazy' => [['Objednávka (VS)', 'Hodnota', 'Ks', 'Celkem', 'Kódy', 'Převzetí', 'Platba', 'Jméno', 'E-mail', 'Telefon', 'Pro koho', 'Vzkaz', 'Poznámka', 'Stav', 'Platí do', 'Vytvořeno']],
+        ];
+        foreach ($people as $pp) {
+            $sh['Hosté'][] = [$pp['name'], $pp['email'], $pp['phone'], $pp['table'], $pp['event'], $pp['inquiry'], $pp['voucher'], $dtm($pp['first']), $dtm($pp['last'])];
+            $f = gdpr_find($pp['email']);
+            foreach ($f['table'] as $r) {
+                $sh['Rezervace stolů'][] = [$dt($r['date']), $r['time'], (int) $r['duration'], (int) $r['guests'], $r['name'], $r['email'], $r['phone'], (string) $r['note'], $st($r['status']), $dtm($r['created_at'])];
+            }
+            foreach ($f['event'] as $r) {
+                $sh['Rezervace na akce'][] = [$r['event'], $dt($r['date']), (int) $r['guests'], $r['name'], $r['email'], $r['phone'], (string) $r['note'], $st($r['status']), $dtm($r['created_at'])];
+            }
+            foreach ($f['inquiry'] as $r) {
+                $sh['Poptávky'][] = [$types[$r['type']] ?? $r['type'], $dt($r['date']), (int) $r['guests'], $r['catering'] ? 'ano' : 'ne', $r['name'], $r['email'], $r['phone'], (string) $r['message'], $st($r['status']), $dtm($r['created_at'])];
+            }
+            foreach ($f['voucher'] as $r) {
+                $sh['Dárkové poukazy'][] = [voucher_vs($r), (int) $r['amount'], (int) $r['qty'], (int) $r['amount'] * (int) $r['qty'], str_replace("\n", ', ', (string) $r['codes']),
+                    $r['delivery'] === 'email' ? 'e-mailem' : 'vyzvednutí', $r['payment'] === 'transfer' ? 'QR / převod' : 'na místě',
+                    $r['name'], $r['email'], $r['phone'], $r['recipient'], $r['dedication'], (string) $r['note'], $st($r['status']), $dt($r['valid_until']), $dtm($r['created_at'])];
+            }
+        }
+        xlsx_download('osobni-udaje-hoste-' . $stamp . '.xlsx', $sh);
+    }
     if ($_POST['action'] === 'export_all_csv') {
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="hoste-' . $stamp . '.csv"');
@@ -79,8 +111,13 @@ admin_header('GDPR', 'gdpr');
       <h3 class="small"><?= $labels[$k] ?> (<?= count($rows) ?>)</h3>
       <table class="tbl"><tbody>
         <?php foreach ($rows as $r): ?>
+          <?php if ($k === 'voucher'): ?>
+          <tr><td class="nowrap">č. <?= e(voucher_vs($r)) ?></td>
+              <td><?= (int) $r['qty'] ?> × <?= e(fmt_price((int) $r['amount'])) ?> · <?= e(VOUCHER_STATUSES[$r['status']] ?? $r['status']) ?> · <?= e($r['name']) ?> · <?= e($r['phone']) ?></td>
+          <?php else: ?>
           <tr><td class="nowrap"><?= cz_date($r['date']) ?><?= isset($r['time']) ? ' ' . e($r['time']) : '' ?></td>
               <td><?= e($r['event'] ?? '') ?> <?= (int) $r['guests'] ?> os. · <?= e($r['name']) ?> · <?= e($r['phone']) ?></td>
+          <?php endif; ?>
               <td><small class="muted">vytvořeno <?= e(date('j. n. Y', strtotime($r['created_at']))) ?></small></td></tr>
         <?php endforeach; ?>
       </tbody></table>
@@ -111,6 +148,8 @@ admin_header('GDPR', 'gdpr');
   <?php if ($people): ?>
   <div class="gdpr-export">
     <span class="muted small">Export <?= $filter !== '' ? 'vyfiltrovaných (' . count($people) . ')' : 'všech (' . count($people) . ')' ?>:</span>
+    <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="export_all_xlsx"><input type="hidden" name="q" value="<?= e($filter) ?>">
+      <button class="btn btn-sm" title="Jeden soubor Excel: list Hosté + list pro každý typ záznamu (stoly, akce, poptávky, poukazy)">Vše do Excelu (.xlsx)</button></form>
     <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="export_all_csv"><input type="hidden" name="q" value="<?= e($filter) ?>">
       <button class="btn btn-sm btn-outline" title="Tabulka pro Excel – jeden řádek na hosta">Seznam hostů (CSV / Excel)</button></form>
     <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="export_all_json"><input type="hidden" name="q" value="<?= e($filter) ?>">

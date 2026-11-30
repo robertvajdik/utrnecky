@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $codes[] = voucher_new_code();
             }
             $id = db_insert('vouchers', [
+                'vs' => voucher_new_vs(),
                 'amount' => $amount, 'qty' => $qty, 'codes' => implode("\n", $codes), 'token' => bin2hex(random_bytes(16)),
                 'delivery' => $old['delivery'], 'payment' => $old['payment'],
                 'name' => $old['name'], 'email' => $old['email'], 'phone' => $old['phone'],

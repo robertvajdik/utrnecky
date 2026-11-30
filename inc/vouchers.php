@@ -75,7 +75,19 @@ function voucher_url(array $v): string
 /** Variable symbol for the bank transfer = order number. */
 function voucher_vs(array $v): string
 {
-    return (string) (20000 + (int) $v['id']);
+    return (string) (($v['vs'] ?? '') !== '' ? $v['vs'] : (20000 + (int) $v['id']));
+}
+
+/**
+ * New variable symbol = order date + order number that day: 2026113001 (30. 11. 2026, 1st order).
+ * 10 digits – the maximum for a Czech VS. Stored with the order, so deleting an order never changes others.
+ */
+function voucher_new_vs(?string $datetime = null): string
+{
+    $day = date('Ymd', $datetime ? strtotime($datetime) : time());
+    $max = (string) q_val('SELECT MAX(vs) FROM vouchers WHERE vs LIKE ?', [$day . '%']);
+    $n = $max !== '' ? (int) substr($max, 8) + 1 : 1;
+    return $day . str_pad((string) min($n, 99), 2, '0', STR_PAD_LEFT);
 }
 
 function voucher_total(array $v): int
