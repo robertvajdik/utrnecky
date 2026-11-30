@@ -79,7 +79,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'table_lead'       => max(0, (int) post('table_lead')),
         'table_days_ahead' => max(1, min(365, (int) post('table_days_ahead'))),
         'private_price'    => post('private_price', 60),
+        'beer_show'        => !empty($_POST['beer_show']),
+        'beer_min'         => max(0, min(20, round((float) str_replace(',', '.', post('beer_min', 6) ?: '6'), 1))),
+        'beer_max'         => max(0, min(20, round((float) str_replace(',', '.', post('beer_max', 6) ?: '7'), 1))),
     ];
+    if ($new['beer_max'] < $new['beer_min']) {
+        [$new['beer_min'], $new['beer_max']] = [$new['beer_max'], $new['beer_min']];
+    }
     // Plum photo upload (validated now, stored only when the whole form is valid)
     $upload = null;
     $file = $_FILES['hero_photo'] ?? null;
@@ -319,6 +325,16 @@ admin_header('Nastavení', 'settings');
       <label class="field"><span>Cena pronájmu</span><input name="private_price" value="<?= $v('private_price', '7 000 Kč') ?>" placeholder="7 000 Kč"></label>
     </div>
     <p class="muted small">Zobrazuje se na stránce Soukromé akce. Hosté ve formuláři volí, zda chtějí catering.</p>
+  </section>
+
+  <section class="card" id="pivo">
+    <h2 class="adm-h2">Teplota piva Bernard</h2>
+    <label class="check"><input type="checkbox" name="beer_show" value="1"<?= ($s['beer_show'] ?? true) ? ' checked' : '' ?>><span><strong>Zobrazovat na webu</strong> („Váš Bernard má dnes 6,6 °C“ na úvodní stránce a u Bernarda v nápojovém lístku)</span></label>
+    <div class="field-row">
+      <label class="field"><span>Náhodně od (°C)</span><input name="beer_min" inputmode="decimal" value="<?= e(str_replace('.', ',', (string) ($s['beer_min'] ?? 6))) ?>" style="max-width:120px"></label>
+      <label class="field"><span>do (°C)</span><input name="beer_max" inputmode="decimal" value="<?= e(str_replace('.', ',', (string) ($s['beer_max'] ?? 7))) ?>" style="max-width:120px"></label>
+    </div>
+    <p class="muted small">Každý den se vybere jedna hodnota z rozsahu a platí celý den. Přesnou dnešní teplotu můžete zadat na <a href="./#pivo">Přehledu</a>. Dnes: <strong><?= e(beer_temp('cs') ?: 'skryto') ?><?= beer_temp() !== '' ? ' °C' : '' ?></strong></p>
   </section>
 
   <section class="card" id="seo">

@@ -202,6 +202,8 @@ p { margin: 0 0 1em; }
 .today-status { font-size: 1.05rem; color: #fff; }
 .today-beer { display: flex; align-items: center; gap: .55rem; color: var(--blue-100); }
 .today-beer svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--blue-300); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.beer-temp { display: inline-block; margin-left: .35rem; padding: .05rem .5rem; border-radius: 999px; background: var(--blue-50); border: 1px solid var(--blue-200); color: var(--blue-600); font-size: .8rem; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.beer-temp::before { content: "❄ "; }
 .today-beer strong { color: #fff; font-variant-numeric: lining-nums tabular-nums; }
 .today-links { display: flex; flex-wrap: wrap; gap: 1.2rem; margin: .8rem 0 0; }
 .pay-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
@@ -453,6 +455,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .gal-jump a { display: inline-flex; align-items: baseline; gap: .45rem; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--blue-200); color: var(--navy-800); text-decoration: none; font-weight: 500; font-size: .92rem; transition: background .2s, border-color .2s; }
 .gal-jump a:hover { background: var(--blue-50); border-color: var(--blue-500); }
 .gal-jump small { color: var(--muted); font-size: .78rem; }
+.gal-jump a.is-pinned { background: var(--navy-800); border-color: var(--navy-800); color: #fff; }
+.gal-jump a.is-pinned:hover { background: var(--navy-700); }
 .gal-album { scroll-margin-top: 90px; }
 .gal-album + .gal-album { margin-top: 3rem; }
 .gal-album-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-bottom: 1rem; }

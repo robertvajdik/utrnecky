@@ -105,7 +105,7 @@ function db_migrate(PDO $pdo, string $driver): void
     } catch (PDOException $e) {
         $ver = 0;
     }
-    if ($ver >= 7) {
+    if ($ver >= 8) {
         return;
     }
 
@@ -256,6 +256,14 @@ function db_migrate(PDO $pdo, string $driver): void
         // index already exists (MySQL)
     }
     $pdo->prepare("UPDATE meta SET v = '7' WHERE k = 'schema'")->execute();
+
+    // v8: pinned "Prodejna" (shop) album in the gallery
+    try {
+        $pdo->exec('ALTER TABLE gallery ADD COLUMN shop TINYINT NOT NULL DEFAULT 0');
+    } catch (PDOException $e) {
+        // column already exists
+    }
+    $pdo->prepare("UPDATE meta SET v = '8' WHERE k = 'schema'")->execute();
 }
 
 /** Ukázková data – v administraci je můžete upravit nebo smazat. */

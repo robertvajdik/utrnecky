@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 const GALLERY_DIR = 'assets/uploads/gallery';
+/** gallery_photos() filter value for the pinned "Prodejna" (shop) album */
+const GALLERY_SHOP = -1;
 
 /**
  * Save an uploaded image resized to max $max px on the longer side (keeps format; JPEG/PNG/WebP).
@@ -47,7 +49,7 @@ function image_save_resized(string $src, string $dst, int $type, int $max): ?arr
 }
 
 /** Store one uploaded gallery photo; returns the new gallery row id or an error message. */
-function gallery_add_upload(array $f, string $caption_cs = '', string $caption_en = '', ?int $eventId = null)
+function gallery_add_upload(array $f, string $caption_cs = '', string $caption_en = '', ?int $eventId = null, bool $shop = false)
 {
     $err = $f['error'] ?? UPLOAD_ERR_NO_FILE;
     if ($err !== UPLOAD_ERR_OK) {
@@ -94,7 +96,7 @@ function gallery_add_upload(array $f, string $caption_cs = '', string $caption_e
     return db_insert('gallery', [
         'file' => GALLERY_DIR . "/$big", 'thumb' => GALLERY_DIR . "/$thumb", 'width' => $size[0], 'height' => $size[1],
         'caption_cs' => mb_substr($caption_cs, 0, 200), 'caption_en' => mb_substr($caption_en, 0, 200),
-        'sort' => $sort, 'created_at' => date('Y-m-d H:i:s'), 'event_id' => $eventId ?: null,
+        'sort' => $sort, 'created_at' => date('Y-m-d H:i:s'), 'event_id' => $shop ? null : ($eventId ?: null), 'shop' => $shop ? 1 : 0,
     ]);
 }
 
@@ -113,15 +115,18 @@ function gallery_delete(int $id): void
 }
 
 /**
- * Gallery photos in admin order. $eventId: null = all, 0 = only photos without an event, >0 = one event.
+ * Gallery photos in admin order. $eventId: null = all, 0 = general photos (no event, not shop),
+ * GALLERY_SHOP = the "Prodejna" album, >0 = one event.
  * Rows of published events carry ev_title_cs/ev_title_en/ev_date.
  */
 function gallery_photos(int $limit = 0, ?int $eventId = null): array
 {
     $where = '';
     $params = [];
-    if ($eventId === 0) {
-        $where = ' WHERE g.event_id IS NULL';
+    if ($eventId === GALLERY_SHOP) {
+        $where = ' WHERE g.shop = 1';
+    } elseif ($eventId === 0) {
+        $where = ' WHERE g.event_id IS NULL AND g.shop = 0';
     } elseif ($eventId !== null) {
         $where = ' WHERE g.event_id = ?';
         $params[] = $eventId;

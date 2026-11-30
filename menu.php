@@ -15,13 +15,16 @@ foreach (q_all('SELECT i.* FROM menu_items i JOIN menu_categories c ON c.id = i.
 function menu_row(array $it): string
 {
     $desc = loc($it, 'desc');
+    // Bernard on tap: today's temperature (6–7 °C, same all day – see beer_temp())
+    $beer = stripos($it['name_cs'], 'bernard') !== false && beer_temp() !== ''
+        ? ' <span class="beer-temp">' . e(t('menu.beer_temp', ['t' => beer_temp() . "\u{00A0}°C"])) . '</span>' : '';
     $alg = $it['allergens'] !== '' ? '<span class="alg" title="' . e(t('menu.allergens')) . '">' . e($it['allergens']) . '</span>' : '';
     return '<li class="menu-row">'
         . '<div class="menu-main"><span class="menu-amount">' . e($it['amount']) . '</span>'
         . '<span class="menu-name">' . e(loc($it, 'name')) . $alg . '</span>'
         . '<span class="menu-dots" aria-hidden="true"></span>'
         . '<span class="menu-price">' . ($it['price'] ? e(fmt_price((int) $it['price'])) : '') . '</span></div>'
-        . ($desc !== '' ? '<div class="menu-desc">' . e($desc) . '</div>' : '')
+        . ($desc !== '' || $beer ? '<div class="menu-desc">' . e($desc) . $beer . '</div>' : '')
         . '</li>';
 }
 

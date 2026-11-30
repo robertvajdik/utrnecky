@@ -2,15 +2,17 @@
 require __DIR__ . '/_init.php';
 require_admin();
 
-/** ?event= filter: '' = all, 'none' = without event, number = one event */
+/** ?event= filter: '' = all, 'shop' = Prodejna, 'none' = general (no event), number = one event */
 $filterRaw = (string) ($_GET['event'] ?? '');
-$filter = $filterRaw === 'none' ? 0 : ((int) $filterRaw ?: null);
-$self = 'gallery' . ($filter !== null ? '?event=' . ($filter ?: 'none') : '');
+$filter = match ($filterRaw) { 'shop' => GALLERY_SHOP, 'none' => 0, default => (int) $filterRaw ?: null };
+$filterParam = fn(?int $f) => $f === null ? '' : ($f === GALLERY_SHOP ? 'shop' : ($f ?: 'none'));
+$self = 'gallery' . ($filter !== null ? '?event=' . $filterParam($filter) : '');
 
-/** Posted event_id -> existing event id or null. */
+/** Posted album select: 'shop' = Prodejna, event id, '' = general. */
+$postedShop = fn(): bool => ($_POST['event_id'] ?? '') === 'shop';
 $postedEvent = function (): ?int {
     $ev = (int) ($_POST['event_id'] ?? 0);
-    return $ev && q_val('SELECT COUNT(*) FROM events WHERE id = ?', [$ev]) ? $ev : null;
+    return $ev > 0 && q_val('SELECT COUNT(*) FROM events WHERE id = ?', [$ev]) ? $ev : null;
 };
 
 /**
@@ -72,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $res = gallery_add_upload(
                     ['tmp_name' => $files['tmp_name'][$i], 'error' => $files['error'][$i], 'size' => $files['size'][$i]],
-                    post('caption_cs', 200), post('caption_en', 200), $postedEvent()
+                    post('caption_cs', 200), post('caption_en', 200), $postedEvent(), $postedShop()
                 );
                 is_int($res) ? $ok++ : $fail[] = "$name: $res";
             }
@@ -84,7 +86,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($fail as $f) flash('error', $f);
         if (!$ok && !$fail) flash('error', 'Vyberte prosím alespoň jednu fotku.');
     } elseif ($action === 'save') {
-        q('UPDATE gallery SET caption_cs = ?, caption_en = ?, event_id = ? WHERE id = ?', [post('caption_cs', 200), post('caption_en', 200), $postedEvent(), $id]);
+        $shop = $postedShop();
+        q('UPDATE gallery SET caption_cs = ?, caption_en = ?, event_id = ?, shop = ? WHERE id = ?',
+            [post('caption_cs', 200), post('caption_en', 200), $shop ? null : $postedEvent(), $shop ? 1 : 0, $id]);
         flash('success', 'Uloženo.');
     } elseif ($action === 'move') {
         // renumber everything, then swap with the neighbour above / below in the current (filtered) view
@@ -110,12 +114,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $photos = gallery_photos(0, $filter);
 $allCount = (int) q_val('SELECT COUNT(*) FROM gallery');
-$noneCount = (int) q_val('SELECT COUNT(*) FROM gallery WHERE event_id IS NULL');
+$noneCount = (int) q_val('SELECT COUNT(*) FROM gallery WHERE event_id IS NULL AND shop = 0');
+$shopCount = (int) q_val('SELECT COUNT(*) FROM gallery WHERE shop = 1');
 $withPhotos = gallery_events(false);
 // events to pick from: last 2 years + upcoming, newest first
 $events = q_all('SELECT id, title_cs, date, published FROM events WHERE date >= ? ORDER BY date DESC, id DESC', [date('Y-m-d', strtotime('-2 years'))]);
+/** $selected: event id, GALLERY_SHOP or null (general) */
 $eventOptions = function (?int $selected, string $emptyLabel) use ($events): string {
-    $h = '<option value="">' . e($emptyLabel) . '</option>';
+    $h = '<option value="shop"' . ($selected === GALLERY_SHOP ? ' selected' : '') . '>★ Prodejna (stálé album nahoře)</option>'
+        . '<option value=""' . ($selected === null ? ' selected' : '') . '>' . e($emptyLabel) . '</option>';
     $today = today();
     $group = null;
     foreach ($events as $ev) {
@@ -145,8 +152,8 @@ admin_header('Fotogalerie', 'gallery');
     <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple required>
     <span><strong>Vyberte fotky</strong> nebo je sem přetáhněte<br><small class="muted">JPG, PNG nebo WebP · libovolný počet · velké fotky z mobilu se před odesláním samy zmenší</small></span>
   </label>
-  <label class="field"><span>Fotky z akce <small>nepovinné – fotky se zobrazí u akce a ve fotogalerii pod jejím názvem</small></span>
-    <select name="event_id" id="up-event"><?= $eventOptions($filter ?: null, '— Bez akce (obecné fotky vinotéky) —') ?><option value="new">+ Nová akce – zadat název…</option></select></label>
+  <label class="field"><span>Album <small>Prodejna je stálé album vždy nahoře; fotky z akce se zobrazí i u akce</small></span>
+    <select name="event_id" id="up-event"><?= $eventOptions($filter ?: null, '— Vinotéka (obecné fotky) —') ?><option value="new">+ Nová akce – zadat název…</option></select></label>
   <fieldset class="new-event" id="new-event">
     <legend>Nová akce <small class="muted">– vytvoří se jako proběhlá akce bez rezervací, upravit ji můžete v sekci Akce</small></legend>
     <div class="field-row field-row-3">
@@ -168,7 +175,8 @@ admin_header('Fotogalerie', 'gallery');
 <?php if ($allCount): ?>
 <nav class="gal-filter" aria-label="Filtr fotek">
   <a href="gallery"<?= $filter === null ? ' aria-current="page"' : '' ?>>Vše <span><?= $allCount ?></span></a>
-  <a href="gallery?event=none"<?= $filter === 0 ? ' aria-current="page"' : '' ?>>Bez akce <span><?= $noneCount ?></span></a>
+  <a href="gallery?event=shop" class="is-pinned"<?= $filter === GALLERY_SHOP ? ' aria-current="page"' : '' ?>>★ Prodejna <span><?= $shopCount ?></span></a>
+  <a href="gallery?event=none"<?= $filter === 0 ? ' aria-current="page"' : '' ?>>Vinotéka <span><?= $noneCount ?></span></a>
   <?php foreach ($withPhotos as $ev): ?>
     <a href="gallery?event=<?= (int) $ev['id'] ?>"<?= $filter === (int) $ev['id'] ? ' aria-current="page"' : '' ?>><?= e(fmt_date($ev['date']) . ' · ' . $ev['title_cs']) ?> <span><?= (int) $ev['photos'] ?></span></a>
   <?php endforeach; ?>
@@ -180,13 +188,13 @@ admin_header('Fotogalerie', 'gallery');
 <?php else: ?>
 <div class="gal-admin">
   <?php foreach ($photos as $i => $p): ?>
-    <article class="card gal-item" id="g<?= (int) $p['id'] ?>">
+    <article class="card gal-item<?= (int) ($p['shop'] ?? 0) ? ' is-shop' : '' ?>" id="g<?= (int) $p['id'] ?>">
       <a href="../<?= e($p['file']) ?>" target="_blank" rel="noopener"><img src="../<?= e($p['thumb']) ?>" alt="" loading="lazy"></a>
       <form method="post" class="gal-caption" action="<?= e($self) ?>">
         <?= csrf_field() ?><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
         <input name="caption_cs" value="<?= e($p['caption_cs']) ?>" placeholder="Popisek CZ" aria-label="Popisek CZ">
         <input name="caption_en" value="<?= e($p['caption_en']) ?>" placeholder="Popisek EN" aria-label="Popisek EN">
-        <select name="event_id" aria-label="Akce"><?= $eventOptions($p['event_id'] !== null ? (int) $p['event_id'] : null, '— Bez akce —') ?></select>
+        <select name="event_id" aria-label="Akce"><?= $eventOptions((int) ($p['shop'] ?? 0) ? GALLERY_SHOP : ($p['event_id'] !== null ? (int) $p['event_id'] : null), '— Vinotéka —') ?></select>
         <button class="btn btn-sm btn-outline">Uložit</button>
       </form>
       <div class="gal-actions">
@@ -201,5 +209,5 @@ admin_header('Fotogalerie', 'gallery');
   <?php endforeach; ?>
 </div>
 <?php endif; ?>
-<script src="../assets/js/gallery-upload.js?v=2" defer></script>
+<script src="../assets/js/gallery-upload.js?v=3" defer></script>
 <?php admin_footer();

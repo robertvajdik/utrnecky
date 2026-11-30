@@ -102,6 +102,19 @@ if (!is_admin()) {
 }
 
 require_admin();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'beer_today') {
+    $raw = str_replace(',', '.', post('beer_t', 6));
+    if (!empty($_POST['random'])) {
+        save_settings(['beer_today' => null]);
+        flash('success', 'Teplota piva: zpět na náhodnou hodnotu.');
+    } elseif (is_numeric($raw) && (float) $raw >= 0 && (float) $raw <= 20) {
+        save_settings(['beer_today' => ['date' => today(), 't' => round((float) $raw, 1)]]);
+        flash('success', 'Teplota piva pro dnešek uložena.');
+    } else {
+        flash('error', 'Zadejte teplotu 0–20 °C, např. 6,5.');
+    }
+    redirect('./#pivo');
+}
 gdpr_cleanup_daily(); // delete bookings older than the retention period
 $upcoming = upcoming_events(5);
 $newRes = q_all("SELECT r.*, e.title_cs, e.date AS event_date FROM reservations r JOIN events e ON e.id = r.event_id WHERE r.status = 'new' ORDER BY r.created_at DESC LIMIT 8");
@@ -116,6 +129,21 @@ admin_header('Přehled', 'dashboard');
   <a class="stat" href="events"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM reservations WHERE status = 'new'") ?></span><span>nových rezervací</span></a>
   <a class="stat" href="inquiries"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM inquiries WHERE status = 'new'") ?></span><span>nových poptávek</span></a>
   <a class="stat" href="menu"><span class="stat-n"><?= (int) q_val('SELECT COUNT(*) FROM menu_items WHERE active = 1') ?></span><span>položek na lístku</span></a>
+  <?php $beerFixed = setting('beer_today'); $beerFixed = is_array($beerFixed) && ($beerFixed['date'] ?? '') === today(); ?>
+  <div class="stat stat-beer" id="pivo">
+    <?php if (beer_temp() === ''): ?>
+      <span class="stat-n">–</span><span>Bernard: teplota skrytá · <a href="settings#pivo">zapnout</a></span>
+    <?php else: ?>
+      <span class="stat-n"><?= e(beer_temp('cs')) ?>&nbsp;°C</span>
+      <span>Bernard dnes · <?= $beerFixed ? 'zadáno ručně' : 'náhodně ' . e(str_replace('.', ',', (string) setting('beer_min', 6))) . '–' . e(str_replace('.', ',', (string) setting('beer_max', 7))) . ' °C' ?></span>
+      <form method="post" class="beer-form">
+        <?= csrf_field() ?><input type="hidden" name="action" value="beer_today">
+        <input name="beer_t" inputmode="decimal" placeholder="6,5" aria-label="Dnešní teplota piva (°C)" value="<?= $beerFixed ? e(beer_temp('cs')) : '' ?>">
+        <button class="btn btn-sm">Uložit</button>
+        <?php if ($beerFixed): ?><button class="linkbtn" name="random" value="1">Náhodně</button><?php endif; ?>
+      </form>
+    <?php endif; ?>
+  </div>
 </div>
 
 <div class="adm-cols">

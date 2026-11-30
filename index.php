@@ -49,7 +49,7 @@ require ROOT . '/inc/header.php';
       <?php else: ?>
         <p class="today-status"><?= e(t('today.closed')) ?></p>
       <?php endif; ?>
-      <?php if ($isOpen): ?>
+      <?php if ($isOpen && beer_temp() !== ''): ?>
         <p class="today-beer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M5 7a2.5 2.5 0 0 1 2.5-3 3 3 0 0 1 5 0A2.5 2.5 0 0 1 15 7"/></svg><span><?= t('today.beer', ['t' => '<strong>' . e(beer_temp()) . '&nbsp;°C</strong>']) ?></span></p>
       <?php endif; ?>
       <p><?= e(t('today.offer')) ?></p>

@@ -46,6 +46,40 @@ function gdpr_find(string $email): array
     ];
 }
 
+/**
+ * All guests we hold data about, one row per e-mail (case-insensitive):
+ * [email, name, phone, table, event, inquiry, first, last] – newest activity first.
+ */
+function gdpr_people(string $filter = ''): array
+{
+    $rows = array_merge(
+        q_all("SELECT 'table' AS k, email, name, phone, date, created_at FROM table_bookings"),
+        q_all("SELECT 'event' AS k, r.email, r.name, r.phone, e.date, r.created_at FROM reservations r JOIN events e ON e.id = r.event_id"),
+        q_all("SELECT 'inquiry' AS k, email, name, phone, date, created_at FROM inquiries")
+    );
+    usort($rows, fn($a, $b) => strcmp((string) $a['created_at'], (string) $b['created_at']));
+    $people = [];
+    foreach ($rows as $r) {
+        $key = strtolower(trim((string) $r['email']));
+        if ($key === '') {
+            continue;
+        }
+        $p = $people[$key] ?? ['email' => $key, 'name' => '', 'phone' => '', 'table' => 0, 'event' => 0, 'inquiry' => 0, 'first' => $r['created_at'], 'last' => $r['created_at']];
+        $p[$r['k']]++;
+        // newest booking wins for name / phone
+        $p['name'] = (string) $r['name'] !== '' ? (string) $r['name'] : $p['name'];
+        $p['phone'] = (string) $r['phone'] !== '' ? (string) $r['phone'] : $p['phone'];
+        $p['last'] = $r['created_at'];
+        $people[$key] = $p;
+    }
+    if ($filter !== '') {
+        $f = mb_strtolower($filter);
+        $people = array_filter($people, fn($p) => str_contains(mb_strtolower($p['email'] . ' ' . $p['name'] . ' ' . $p['phone']), $f));
+    }
+    uasort($people, fn($a, $b) => strcmp((string) $b['last'], (string) $a['last']));
+    return array_values($people);
+}
+
 function gdpr_erase(string $email): int
 {
     $n = q('DELETE FROM table_bookings WHERE LOWER(email) = ?', [$email])->rowCount();

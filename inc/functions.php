@@ -458,11 +458,31 @@ function not_found(): never
 
 /* ---------- domain ---------- */
 
-/** Today's beer temperature 6.0–7.0 °C: random, but the same all day (seeded by the date). */
-function beer_temp(): string
+/**
+ * Today's Bernard temperature in °C, or null when hidden (admin → Nastavení).
+ * Admin can set today's value on the dashboard; otherwise random in the min–max range
+ * (default 6–7 °C), but the same all day (seeded by the date).
+ */
+function beer_value(): ?float
 {
-    $t = 6 + (crc32('bernard-' . today()) % 11) / 10;
-    return number_format($t, 1, lang() === 'cs' ? ',' : '.', '');
+    if (!setting('beer_show', true)) {
+        return null;
+    }
+    $fixed = setting('beer_today');
+    if (is_array($fixed) && ($fixed['date'] ?? '') === today() && is_numeric($fixed['t'] ?? null)) {
+        return round((float) $fixed['t'], 1);
+    }
+    $min = (float) setting('beer_min', 6);
+    $max = max($min, (float) setting('beer_max', 7));
+    $steps = (int) round(($max - $min) * 10);
+    return round($min + (crc32('bernard-' . today()) % ($steps + 1)) / 10, 1);
+}
+
+/** Formatted temperature without unit ("6,6"), or '' when hidden. */
+function beer_temp(?string $lang = null): string
+{
+    $t = beer_value();
+    return $t === null ? '' : number_format($t, 1, ($lang ?? lang()) === 'cs' ? ',' : '.', '');
 }
 
 function today(): string
