@@ -186,7 +186,8 @@
   var list = document.querySelector('[data-lightbox]');
   var dlg = document.querySelector('dialog.lightbox');
   if (!list || !dlg || typeof dlg.showModal !== 'function') return;
-  var links = Array.prototype.slice.call(list.querySelectorAll('a[data-index]'));
+  // all photo lists on the page (pinned album + the rest) form one sequence
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-lightbox] a[data-index]'));
   var img = dlg.querySelector('img');
   var cap = dlg.querySelector('figcaption');
   var count = dlg.querySelector('.lb-count');

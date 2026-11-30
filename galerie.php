@@ -5,7 +5,7 @@ $photos = gallery_photos();
 $active = 'gallery';
 $title = t('gal.title');
 
-// group: pinned "Prodejna" album first, then general photos, then one album per (published) event, newest first
+// group: pinned "Vinotéka" album (photos of the place) first, then general photos, then one album per (published) event, newest first
 $shop = [];
 $general = [];
 $albums = [];
@@ -37,7 +37,8 @@ if (isset($_GET['foto'])) {
     $a = (string) $_GET['album'];
     // slug, or older numeric links (?album=5 / akce-5)
     $evId = preg_match('~^(?:akce-)?(\d+)$~', $a, $mm) ? (int) $mm[1] : (int) array_search($a, $slugs, true);
-    $list = in_array($a, ['prodejna', 'shop'], true) ? $shop : ($a === 'vinoteka' ? $general : ($albums[$evId]['photos'] ?? []));
+    // pinned album = 'vinoteka' (older links: prodejna / shop), general photos = 'dalsi-fotky'
+    $list = in_array($a, ['vinoteka', 'prodejna', 'shop'], true) ? $shop : ($a === 'dalsi-fotky' ? $general : ($albums[$evId]['photos'] ?? []));
     if ($list) {
         $sharePhoto = $list[0];
         $ogTitle = $albumTitle($list[0]) . ' · ' . t('gal.title');
@@ -49,8 +50,8 @@ if ($sharePhoto) {
 }
 
 $idx = 0; // running index across all lists for the single lightbox
-$renderList = function (array $list) use (&$idx): void {
-    echo '<ul class="gallery">';
+$renderList = function (array $list, string $class = 'gallery') use (&$idx): void {
+    echo '<ul class="' . $class . '">';
     foreach ($list as $p) {
         $cap = gallery_caption($p);
         $alt = $cap !== '' ? $cap : t('gal.photo', ['n' => $idx + 1]);
@@ -73,35 +74,42 @@ require ROOT . '/inc/header.php';
   </div>
 </section>
 
+<?php if ($shop): ?>
+<section class="gal-pinned" id="vinoteka" aria-labelledby="vinoteka-h">
+  <div class="wrap wrap-full">
+    <div class="gal-pinned-head">
+      <div>
+        <h2 class="h2" id="vinoteka-h"><?= e(t('gal.shop')) ?></h2>
+        <p class="gal-pinned-lead"><?= e(t('gal.shop_lead')) ?></p>
+      </div>
+      <?= share_button(gallery_album_url('vinoteka'), t('gal.shop') . ' · ' . cfg('site_name'), 'share-light') ?>
+    </div>
+    <div data-lightbox><?php $renderList($shop, 'gallery-mosaic'); ?></div>
+  </div>
+</section>
+<?php endif; ?>
+
+<?php if (!$photos || $general || $albums): ?>
 <section class="section">
   <div class="wrap wrap-full">
     <?php if (!$photos): ?>
       <p class="empty"><?= e(t('gal.empty')) ?></p>
-    <?php elseif (!$albums && !$shop): ?>
+    <?php elseif (!$albums): ?>
+      <?php if ($shop): ?><h2 class="h3 gal-album-h gal-album-solo"><?= e(t('gal.venue')) ?></h2><?php endif; ?>
       <div data-lightbox><?php $renderList($general); ?></div>
     <?php else: ?>
       <nav class="gal-jump" aria-label="<?= e(t('gal.albums')) ?>">
-        <?php if ($shop): ?><a href="#prodejna" class="is-pinned"><?= e(t('gal.shop')) ?></a><?php endif; ?>
-        <?php if ($general): ?><a href="#vinoteka"><?= e(t('gal.venue')) ?></a><?php endif; ?>
+        <?php if ($general): ?><a href="#dalsi-fotky"><?= e(t('gal.venue')) ?></a><?php endif; ?>
         <?php foreach ($albums as $a): ?>
           <a href="#<?= e(gallery_album_slug((string) $a['ev']['id'])) ?>"><?= e(loc($a['ev'], 'title')) ?> <small><?= e(fmt_date($a['ev']['date'])) ?></small></a>
         <?php endforeach; ?>
       </nav>
       <div data-lightbox>
-        <?php if ($shop): ?>
-          <div class="gal-album gal-album-shop" id="prodejna">
-            <div class="gal-album-head">
-              <h2 class="h3 gal-album-h"><?= e(t('gal.shop')) ?></h2>
-              <?= share_button(gallery_album_url('prodejna'), t('gal.shop') . ' · ' . cfg('site_name')) ?>
-            </div>
-            <?php $renderList($shop); ?>
-          </div>
-        <?php endif; ?>
         <?php if ($general): ?>
-          <div class="gal-album" id="vinoteka">
+          <div class="gal-album" id="dalsi-fotky">
             <div class="gal-album-head">
               <h2 class="h3 gal-album-h"><?= e(t('gal.venue')) ?></h2>
-              <?= share_button(gallery_album_url('vinoteka'), t('gal.venue') . ' · ' . cfg('site_name')) ?>
+              <?= share_button(gallery_album_url('dalsi-fotky'), t('gal.venue') . ' · ' . cfg('site_name')) ?>
             </div>
             <?php $renderList($general); ?>
           </div>
@@ -121,6 +129,7 @@ require ROOT . '/inc/header.php';
     <?php endif; ?>
   </div>
 </section>
+<?php endif; ?>
 
 <?php if ($photos): ?>
 <section class="gal-privacy">

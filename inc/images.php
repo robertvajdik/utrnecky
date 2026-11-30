@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const GALLERY_DIR = 'assets/uploads/gallery';
-/** gallery_photos() filter value for the pinned "Prodejna" (shop) album */
+/** gallery_photos() filter value for the pinned "Vinotéka" album (photos of the place; DB column `shop`) */
 const GALLERY_SHOP = -1;
 
 /**
@@ -116,7 +116,7 @@ function gallery_delete(int $id): void
 
 /**
  * Gallery photos in admin order. $eventId: null = all, 0 = general photos (no event, not shop),
- * GALLERY_SHOP = the "Prodejna" album, >0 = one event.
+ * GALLERY_SHOP = the pinned "Vinotéka" album, >0 = one event.
  * Rows of published events carry ev_title_cs/ev_title_en/ev_date.
  */
 function gallery_photos(int $limit = 0, ?int $eventId = null): array
@@ -168,7 +168,7 @@ function gallery_event_slugs(): array
         return $map;
     }
     $map = [];
-    $used = ['prodejna' => true, 'vinoteka' => true];
+    $used = ['vinoteka' => true, 'dalsi-fotky' => true, 'prodejna' => true];
     $events = gallery_events();
     usort($events, fn($a, $b) => [$a['date'], $a['id']] <=> [$b['date'], $b['id']]);
     foreach ($events as $ev) {
@@ -184,7 +184,7 @@ function gallery_event_slugs(): array
     return $map;
 }
 
-/** Album slug: 'prodejna', 'vinoteka' or the event's slug. $album: 'prodejna' | 'vinoteka' | event id. */
+/** Album slug: 'vinoteka' (pinned), 'dalsi-fotky' (general) or the event's slug for an event id. */
 function gallery_album_slug(string $album): string
 {
     return ctype_digit($album) ? (gallery_event_slugs()[(int) $album] ?? 'akce-' . $album) : $album;

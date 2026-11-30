@@ -85,7 +85,7 @@ function admin_header(string $title, string $active = ''): void
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css?v=29">
+  <link rel="stylesheet" href="../assets/css/style.css?v=31">
   <link rel="stylesheet" href="../assets/css/admin.css?v=8">
 </head>
 <body class="admin">
@@ -119,5 +119,5 @@ function admin_header(string $title, string $active = ''): void
 
 function admin_footer(): void
 {
-    echo "</main>\n<script src=\"../assets/js/main.js?v=9\" defer></script>\n</body>\n</html>";
+    echo "</main>\n<script src=\"../assets/js/main.js?v=10\" defer></script>\n</body>\n</html>";
 }

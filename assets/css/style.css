@@ -445,13 +445,30 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 
 /* ---------- photo gallery ---------- */
 .gallery { list-style: none; margin: 0; padding: 0; columns: 3 280px; column-gap: 1rem; }
+/* pinned "Vinotéka" album: dark band right under the page head, photo mosaic */
+.gal-pinned { background: var(--navy-900); color: var(--cream); padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem); border-bottom: 1px solid rgba(163, 183, 250, .14); scroll-margin-top: 72px; }
+.gal-pinned-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .8rem 1.5rem; margin-bottom: 1.4rem; }
+.gal-pinned .h2 { color: var(--cream); margin: 0; }
+.gal-pinned-lead { color: var(--blue-200); margin: .4rem 0 0; max-width: 60ch; }
+.gallery-mosaic { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 45%), 1fr)); grid-auto-rows: clamp(150px, 16vw, 260px); grid-auto-flow: dense; gap: clamp(.5rem, .8vw, .8rem); }
+.gallery-mosaic li { min-width: 0; }
+.gallery-mosaic li:first-child { grid-column: span 2; grid-row: span 2; }
+.gallery-mosaic li:nth-child(6n + 4) { grid-row: span 2; }
+.gallery-mosaic a { position: relative; display: block; height: 100%; border-radius: 12px; overflow: hidden; background: var(--navy-800); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.gallery-mosaic img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease, filter .3s; }
+.gallery-mosaic a:hover img { transform: scale(1.05); filter: brightness(1.08); }
+.gallery-mosaic .gallery-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem .9rem .7rem; color: #fff; font-size: .9rem; font-weight: 500; background: linear-gradient(transparent, rgba(6, 13, 36, .85)); }
+@media (max-width: 520px) {
+  .gallery-mosaic { grid-template-columns: 1fr 1fr; grid-auto-rows: 42vw; }
+  .gallery-mosaic li:nth-child(6n + 4) { grid-row: span 1; }
+}
+.gal-album-solo { margin: 0 0 1rem; }
 .gal-privacy { padding: 0 0 2.5rem; }
 .gal-privacy p { margin: 0; text-align: center; }
-/* gallery page: full browser width, as many columns as fit */
-.wrap.wrap-full { width: calc(100% - clamp(1.5rem, 4vw, 4rem)); max-width: none; }
-.wrap-full .gallery { columns: 300px; column-gap: clamp(.6rem, 1vw, 1rem); }
+/* gallery page: wider than the rest of the site (max 1600 px), up to 4 columns */
+.wrap.wrap-full { width: min(1600px, 100% - clamp(1.5rem, 4vw, 4rem)); max-width: none; }
+.wrap-full .gallery { columns: 4 280px; column-gap: clamp(.6rem, 1vw, 1rem); }
 .wrap-full .gallery li { margin-bottom: clamp(.6rem, 1vw, 1rem); }
-@media (min-width: 2200px) { .wrap-full .gallery { columns: 380px; } }
 .gallery li { break-inside: avoid; margin-bottom: 1rem; }
 .gallery a { position: relative; display: block; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); background: var(--blue-50); }
 .gallery img { width: 100%; height: auto; transition: transform .4s ease; }
