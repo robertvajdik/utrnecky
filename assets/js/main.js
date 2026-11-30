@@ -190,6 +190,7 @@
   var img = dlg.querySelector('img');
   var cap = dlg.querySelector('figcaption');
   var count = dlg.querySelector('.lb-count');
+  var shareBtn = dlg.querySelector('.lb-share');
   var cur = 0;
   var show = function (i) {
     cur = (i + links.length) % links.length;
@@ -198,6 +199,11 @@
     img.alt = a.querySelector('img').alt;
     cap.textContent = a.getAttribute('data-caption') || '';
     count.textContent = (cur + 1) + ' / ' + links.length;
+    if (shareBtn) {
+      shareBtn.hidden = !a.getAttribute('data-share');
+      shareBtn.setAttribute('data-share-url', a.getAttribute('data-share') || '');
+      shareBtn.setAttribute('data-share-title', (a.getAttribute('data-caption') || document.title));
+    }
     [cur - 1, cur + 1].forEach(function (n) {
       var l = links[(n + links.length) % links.length];
       if (l) (new Image()).src = l.getAttribute('href');
@@ -226,4 +232,72 @@
     dlg.querySelector('.lb-prev').hidden = true;
     dlg.querySelector('.lb-next').hidden = true;
   }
+  // shared album link ?album=<slug> scrolls to that album
+  var am = location.search.match(/[?&]album=([a-z0-9-]+)/);
+  var albumEl = am && !location.hash && document.getElementById(am[1]);
+  if (albumEl) albumEl.scrollIntoView();
+  // shared link ?foto=ID opens that photo straight away
+  var m = location.search.match(/[?&]foto=(\d+)/);
+  if (m) {
+    links.forEach(function (a, i) {
+      if (a.getAttribute('data-id') === m[1]) {
+        a.scrollIntoView({ block: 'center' });
+        show(i);
+        dlg.showModal();
+      }
+    });
+  }
+})();
+
+/* ---------- share buttons: phone share sheet, or a small menu (Facebook, WhatsApp, e-mail, copy) ---------- */
+(function () {
+  var tpl = document.getElementById('share-menu-tpl');
+  var menu = null;
+  function close() {
+    if (menu) { menu.remove(); menu = null; }
+  }
+  function open(btn, url, title) {
+    close();
+    menu = tpl.content.firstElementChild.cloneNode(true);
+    var enc = encodeURIComponent(url);
+    menu.querySelector('[data-net=facebook]').href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc;
+    menu.querySelector('[data-net=whatsapp]').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
+    menu.querySelector('[data-net=email]').href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + enc;
+    var copy = menu.querySelector('[data-net=copy]');
+    copy.addEventListener('click', function () {
+      var done = function () { copy.textContent = copy.getAttribute('data-done'); setTimeout(close, 1200); };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(done, function () { window.prompt('', url); close(); });
+      } else {
+        window.prompt('', url);
+        close();
+      }
+    });
+    menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setTimeout(close, 0); });
+    // inside the open lightbox (top layer) the menu must live in the dialog to be visible
+    (btn.closest('dialog') || document.body).appendChild(menu);
+    var r = btn.getBoundingClientRect();
+    var w = menu.offsetWidth;
+    menu.style.top = Math.min(r.bottom + 6, window.innerHeight - menu.offsetHeight - 8) + 'px';
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.share-btn');
+    if (!btn) {
+      if (menu && !menu.contains(e.target)) close();
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    var url = btn.getAttribute('data-share-url') || location.href;
+    var title = btn.getAttribute('data-share-title') || document.title;
+    var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (navigator.share && touch) {
+      navigator.share({ title: title, url: url }).catch(function () { /* cancelled */ });
+    } else if (tpl) {
+      menu ? close() : open(btn, url, title);
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  window.addEventListener('scroll', close, { passive: true });
 })();

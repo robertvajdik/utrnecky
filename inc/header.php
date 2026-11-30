@@ -22,6 +22,17 @@ $selfUrl = site_url() . '/' . ($selfPath === 'index' ? '' : $selfPath) . ($selfQ
 $notice = closure_notice();
 $seoKey = $seoKey ?? ($active ?: 'other');
 $seo = seo_meta($seoKey, $title, $metaDesc ?? null);
+// a page can set its own share preview (gallery photo / album): $ogImage = ['url', 'w', 'h'], $ogTitle
+$seo['image_w'] = 800;
+$seo['image_h'] = 800;
+if (!empty($ogImage['url'])) {
+    $seo['image'] = $ogImage['url'];
+    $seo['image_w'] = (int) ($ogImage['w'] ?? 0) ?: 800;
+    $seo['image_h'] = (int) ($ogImage['h'] ?? 0) ?: 800;
+}
+if (!empty($ogTitle)) {
+    $seo['og_title'] = $ogTitle;
+}
 $canonical = with_lang($selfUrl, lang());
 ?>
 <!doctype html>
@@ -40,8 +51,8 @@ $canonical = with_lang($selfUrl, lang());
   <meta property="og:description" content="<?= e($seo['description']) ?>">
   <meta property="og:url" content="<?= e($canonical) ?>">
   <meta property="og:image" content="<?= e($seo['image']) ?>">
-  <meta property="og:image:width" content="800">
-  <meta property="og:image:height" content="800">
+  <meta property="og:image:width" content="<?= (int) $seo['image_w'] ?>">
+  <meta property="og:image:height" content="<?= (int) $seo['image_h'] ?>">
   <meta property="og:locale" content="<?= lang() === 'en' ? 'en_GB' : 'cs_CZ' ?>">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0b1636">
@@ -55,7 +66,7 @@ $canonical = with_lang($selfUrl, lang());
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=26">
+  <link rel="stylesheet" href="assets/css/style.css?v=29">
   <?= json_ld(ld_business()) ?>
   <?php foreach ($jsonld ?? [] as $ld) echo json_ld($ld); ?>
 </head>

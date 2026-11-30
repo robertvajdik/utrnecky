@@ -144,6 +144,65 @@ function gallery_events(bool $publishedOnly = true): array
         GROUP BY e.id, e.title_cs, e.title_en, e.date, e.published ORDER BY e.date DESC, e.id DESC');
 }
 
+/** Short public link; ?lang=en only for English (Czech is the default). */
+function gallery_link(string $query): string
+{
+    return site_url() . '/galerie?' . $query . (lang() === 'cs' ? '' : '&lang=' . lang());
+}
+
+/** Public link to one photo (opens it in the gallery; previews well on Facebook / WhatsApp). */
+function gallery_share_url(int $photoId): string
+{
+    return gallery_link('foto=' . $photoId);
+}
+
+/**
+ * Album slugs for events with photos: [event id => slug] from the Czech title ("svatomartinska-degustace").
+ * The oldest album keeps the plain slug, later ones with the same name get "-2026", then the full date,
+ * so a link that was already shared never changes.
+ */
+function gallery_event_slugs(): array
+{
+    static $map = null;
+    if ($map !== null) {
+        return $map;
+    }
+    $map = [];
+    $used = ['prodejna' => true, 'vinoteka' => true];
+    $events = gallery_events();
+    usort($events, fn($a, $b) => [$a['date'], $a['id']] <=> [$b['date'], $b['id']]);
+    foreach ($events as $ev) {
+        $base = slugify((string) $ev['title_cs']);
+        foreach ([$base, $base . '-' . substr($ev['date'], 0, 4), $base . '-' . $ev['date'], $base . '-' . $ev['id']] as $slug) {
+            if (!isset($used[$slug])) {
+                break;
+            }
+        }
+        $used[$slug] = true;
+        $map[(int) $ev['id']] = $slug;
+    }
+    return $map;
+}
+
+/** Album slug: 'prodejna', 'vinoteka' or the event's slug. $album: 'prodejna' | 'vinoteka' | event id. */
+function gallery_album_slug(string $album): string
+{
+    return ctype_digit($album) ? (gallery_event_slugs()[(int) $album] ?? 'akce-' . $album) : $album;
+}
+
+/** Public link to one album, e.g. https://…/galerie?album=svatomartinska-degustace */
+function gallery_album_url(string $album): string
+{
+    return gallery_link('album=' . rawurlencode(gallery_album_slug($album)));
+}
+
+/** "Share" button: native share sheet on phones, Facebook / WhatsApp / e-mail / copy link elsewhere. */
+function share_button(string $url, string $title, string $class = ''): string
+{
+    return '<button type="button" class="share-btn ' . e($class) . '" data-share-url="' . e($url) . '" data-share-title="' . e($title) . '">'
+        . '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>' . '<span>' . e(t('share.button')) . '</span></button>';
+}
+
 /** Caption shown on the web: own caption, else the event title. */
 function gallery_caption(array $p): string
 {

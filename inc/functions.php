@@ -240,6 +240,18 @@ function site_url(): string
     return $u !== '' ? $u : detected_base_url();
 }
 
+/** "Svatomartinská degustace 2026" -> "svatomartinska-degustace-2026" */
+function slugify(string $s): string
+{
+    $s = strtr(mb_strtolower(trim($s)), [
+        'á' => 'a', 'ä' => 'a', 'č' => 'c', 'ď' => 'd', 'é' => 'e', 'ě' => 'e', 'ë' => 'e', 'í' => 'i', 'ľ' => 'l', 'ĺ' => 'l',
+        'ň' => 'n', 'ó' => 'o', 'ô' => 'o', 'ö' => 'o', 'ř' => 'r', 'ŕ' => 'r', 'š' => 's', 'ť' => 't', 'ú' => 'u', 'ů' => 'u',
+        'ü' => 'u', 'ý' => 'y', 'ž' => 'z', 'ß' => 'ss', '&' => '-a-',
+    ]);
+    $s = trim((string) preg_replace('~[^a-z0-9]+~', '-', $s), '-');
+    return substr($s, 0, 80) ?: 'album';
+}
+
 function with_lang(string $url, string $l): string
 {
     return $url . (str_contains($url, '?') ? '&' : '?') . 'lang=' . $l;

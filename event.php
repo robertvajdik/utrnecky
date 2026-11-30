@@ -141,11 +141,14 @@ require ROOT . '/inc/header.php';
 <?php if ($evPhotos): ?>
 <section class="section event-photos">
   <div class="wrap">
-    <h2 class="h2"><?= e(t('gal.event_photos')) ?></h2>
+    <div class="gal-album-head">
+      <h2 class="h2"><?= e(t('gal.event_photos')) ?></h2>
+      <?= share_button(gallery_album_url((string) $id), loc($ev, 'title') . ' · ' . cfg('site_name')) ?>
+    </div>
     <ul class="gallery" data-lightbox>
       <?php foreach ($evPhotos as $i => $p): $cap = loc($p, 'caption'); ?>
         <li>
-          <a href="<?= e($p['file']) ?>" data-index="<?= $i ?>" data-caption="<?= e($cap) ?>">
+          <a href="<?= e($p['file']) ?>" data-index="<?= $i ?>" data-id="<?= (int) $p['id'] ?>" data-caption="<?= e($cap) ?>" data-share="<?= e(gallery_share_url((int) $p['id'])) ?>">
             <img src="<?= e($p['thumb']) ?>" alt="<?= e($cap !== '' ? $cap : loc($ev, 'title') . ' – ' . t('gal.photo', ['n' => $i + 1])) ?>" loading="lazy" decoding="async"
                  width="<?= (int) $p['width'] ?>" height="<?= (int) $p['height'] ?>">
             <?php if ($cap !== ''): ?><span class="gallery-cap"><?= e($cap) ?></span><?php endif; ?>
