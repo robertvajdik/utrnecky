@@ -50,14 +50,14 @@ SET v = JSON_MERGE_PATCH(
             "to": "22:00"
         }
     },
-    "address": "Mariánské náměstí 77, 686 01 Uherské Hradiště",
+    "address": "Jindřicha Pruchy 76, 686 01 Uherské Hradiště",
     "contact_name": "Petr Ondra",
     "phone": "+420 732 746 817",
     "whatsapp": "+420 732 746 817",
     "email": "vinoteka@utrnecky.cz",
-    "map_query": "U Trnečky, Mariánské náměstí 77, 686 01 Uherské Hradiště",
+    "map_query": "U Trnečky, Jindřicha Pruchy 76, 686 01 Uherské Hradiště",
     "operator_name": "Petr Ondra",
-    "operator_address": "Mariánské náměstí 77, 686 01 Uherské Hradiště",
+    "operator_address": "Jindřicha Pruchy 76, 686 01 Uherské Hradiště",
     "retention_months": 12,
     "notify_types": [
         "table",
@@ -82,19 +82,19 @@ SET v = JSON_MERGE_PATCH(
     "hero_photo_round": true,
     "seo_noindex": false,
     "seo_title_cs": "U Trnečky – Vinotéka Uherské Hradiště",
-    "seo_desc_cs": "Vinotéka U Trnečky na Mariánském náměstí v Uherském Hradišti. Vína, čepovaný Bernard, degustace, vánoční večírky a online rezervace stolu.",
+    "seo_desc_cs": "Vinotéka U Trnečky v ulici Jindřicha Pruchy v Uherském Hradišti. Vína, čepovaný Bernard, degustace, vánoční večírky a online rezervace stolu.",
     "seo_keywords_cs": "vinotéka Uherské Hradiště, víno, Bernard, degustace vín, vánoční večírek, soukromé akce, rezervace stolu",
     "seo_title_en": "U Trnečky – Wine bar Uherské Hradiště",
-    "seo_desc_en": "U Trnečky wine bar on Mariánské náměstí in Uherské Hradiště. Wines, Bernard beer on tap, tastings, Christmas parties and online table booking.",
+    "seo_desc_en": "U Trnečky wine bar on Jindřicha Pruchy street in Uherské Hradiště. Wines, Bernard beer on tap, tastings, Christmas parties and online table booking.",
     "seo_keywords_en": "wine bar Uherské Hradiště, wine, Bernard beer, wine tasting, Christmas party, private events, table booking",
     "seo_pages": {
         "home": {
             "title_cs": "U Trnečky – Vinotéka v Uherském Hradišti",
             "desc_cs": "Sklenka dobrého vína, čepovaný Bernard a něco k tomu. Vinotéka U Trnečky v Uherském Hradišti – akce, soukromé oslavy a rezervace online.",
-            "kw_cs": "vinotéka Uherské Hradiště, víno, Bernard z čepu, Mariánské náměstí",
+            "kw_cs": "vinotéka Uherské Hradiště, víno, Bernard z čepu, Jindřicha Pruchy",
             "title_en": "U Trnečky – Wine bar in Uherské Hradiště",
             "desc_en": "A glass of good wine, Bernard on tap and a bite to go with it. U Trnečky wine bar in Uherské Hradiště – events, private parties and online booking.",
-            "kw_en": "wine bar Uherské Hradiště, wine, Bernard on tap, Mariánské náměstí"
+            "kw_en": "wine bar Uherské Hradiště, wine, Bernard on tap, Jindřicha Pruchy"
         },
         "booking": {
             "title_cs": "Rezervace stolu",

@@ -65,6 +65,7 @@ return [
 
     'map.title' => 'Find us',
     'map.open'  => 'Open in Google Maps',
+    'map.photo_alt' => 'The U Trnečky wine bar building at Jindřicha Pruchy 76, Uherské Hradiště',
 
     'menu.title'       => 'Drinks menu',
     'menu.lead'        => 'Wines, Bernard on tap, soft drinks and snacks.',

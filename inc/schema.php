@@ -14,7 +14,7 @@ function ld_abs(string $path): string
     return site_url() . '/' . strtok($path, '?');
 }
 
-/** "Mariánské náměstí 77, 686 01 Uherské Hradiště" -> PostalAddress */
+/** "Jindřicha Pruchy 76, 686 01 Uherské Hradiště" -> PostalAddress */
 function ld_address(): array
 {
     $addr = (string) cfg('address');
@@ -45,7 +45,7 @@ function ld_business(): array
         'description' => t('meta.description'),
         'url'         => $base . '/',
         'image'       => $photo ? ld_abs($photo['url']) : $base . '/assets/favicon.svg',
-        'logo'        => $base . '/assets/favicon.svg',
+        'logo'        => $base . '/assets/img/logo-1200.png',
         'address'     => ld_address(),
         'hasMap'      => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(map_query()),
         'openingHoursSpecification' => $hours,

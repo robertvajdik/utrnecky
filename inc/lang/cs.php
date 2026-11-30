@@ -65,6 +65,7 @@ return [
 
     'map.title' => 'Kde nás najdete',
     'map.open'  => 'Otevřít v Mapách Google',
+    'map.photo_alt' => 'Budova vinotéky U Trnečky v ulici Jindřicha Pruchy 76 v Uherském Hradišti',
 
     'menu.title'       => 'Nápojový lístek',
     'menu.lead'        => 'Vína, čepovaný Bernard, nealko a něco k vínu.',

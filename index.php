@@ -17,8 +17,7 @@ require ROOT . '/inc/header.php';
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap hero-inner">
     <div class="hero-logo">
-      <?= plum_visual('hero', 'plum-animated') ?>
-      <h1 class="hero-title"><span class="sr-only"><?= e(cfg('site_name')) ?> – </span><span class="hero-script" aria-hidden="true"><?= e(cfg('site_name')) ?></span></h1>
+      <h1 class="hero-title"><img class="hero-logo-img" src="assets/img/logo-1200.png" width="1200" height="471" alt="<?= e(cfg('site_name')) ?>" fetchpriority="high"></h1>
       <?= grape_divider('grape-hero') ?>
       <p class="hero-tag"><span><?= e(t('brand.tagline')) ?></span><span class="dot">·</span><span><?= e(t('hero.kicker')) ?></span></p>
     </div>
@@ -162,8 +161,14 @@ require ROOT . '/inc/header.php';
       </div>
       <?= social_links('contact-social') ?>
     </div>
+    <div class="contact-media">
+    <figure class="storefront">
+      <img src="assets/img/prodejna.jpg" width="1000" height="913" alt="<?= e(t('map.photo_alt')) ?>" loading="lazy">
+      <figcaption><?= address_html() ?></figcaption>
+    </figure>
     <div class="map">
       <iframe title="<?= e(t('map.title')) ?>" src="https://maps.google.com/maps?q=<?= e($mapQ) ?>&amp;z=16&amp;output=embed&amp;hl=<?= lang() ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
     </div>
   </div>
 </section>

@@ -2,7 +2,7 @@
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div>
-      <div class="brand-script footer-brand"><?= e(cfg('site_name')) ?></div>
+      <img class="footer-logo" src="assets/img/logo-480.png" width="480" height="189" alt="<?= e(cfg('site_name')) ?>" loading="lazy">
       <?= grape_divider('grape-footer') ?>
       <p class="muted-light"><?= e(t('brand.tagline')) ?><br><?= address_html() ?></p>
       <div class="footer-weather"><?= weather_html() ?></div>

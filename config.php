@@ -10,12 +10,12 @@ return [
     // Kontaktní údaje (zobrazují se v patičce a v sekci Kontakt)
     // Výchozí hodnoty – adresu, kontakty, otevírací dobu, Instagram, Google Analytics,
     // reCAPTCHA a uzavření vinotéky lze měnit v administraci → Nastavení.
-    'address'   => 'Mariánské náměstí 77, 686 01 Uherské Hradiště',
+    'address'   => 'Jindřicha Pruchy 76, 686 01 Uherské Hradiště',
     'contact_name' => 'Petr Ondra',
     'phone'     => '+420 732 746 817',
     'whatsapp'  => '+420 732 746 817',          // číslo pro WhatsApp (prázdné = nezobrazovat)
     'email'     => 'vinoteka@utrnecky.cz',
-    'map_query' => 'U Trnečky, Mariánské náměstí 77, 686 01 Uherské Hradiště',
+    'map_query' => 'U Trnečky, Jindřicha Pruchy 76, 686 01 Uherské Hradiště',
 
     // E-mailové notifikace (prázdné = neposílat)
     'notify_email' => 'vinoteka@utrnecky.cz',   // kam chodí nové rezervace a poptávky

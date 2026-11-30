@@ -544,7 +544,7 @@ function protected_contact(string $type, string $class = ''): string
     return '<a class="protected ' . e($class) . '" href="#" rel="nofollow" data-x="' . base64_encode(strrev($href)) . '" data-y="' . base64_encode(strrev($v)) . '">' . $fallback . '</a>';
 }
 
-/** Address on two lines: "Mariánské náměstí 77<br>686 01 Uherské Hradiště" (split at the first comma). */
+/** Address on two lines: "Jindřicha Pruchy 76<br>686 01 Uherské Hradiště" (split at the first comma). */
 function address_html(): string
 {
     return implode('<br>', array_map(fn($p) => e(trim($p)), explode(',', (string) cfg('address'), 2)));

@@ -70,15 +70,11 @@ $canonical = with_lang($selfUrl, lang());
       <span class="nav-toggle-bar"></span><span class="sr-only"><?= e(t('menu.toggle')) ?></span>
     </button>
     <a class="brand" href="./">
-      <?= plum_visual('hdr', 'brand-plum') ?>
-      <span class="brand-text">
-        <span class="brand-script"><?= e(cfg('site_name')) ?></span>
-        <span class="brand-sub"><?= e(t('brand.tagline')) ?></span>
-      </span>
+      <img class="brand-logo" src="assets/img/logo-480.png" width="480" height="189" alt="<?= e(cfg('site_name')) ?>">
     </a>
     <nav id="site-nav" class="nav" aria-label="<?= e(t('menu.toggle')) ?>">
       <div class="nav-drawer-head">
-        <span class="brand-script"><?= e(cfg('site_name')) ?></span>
+        <img class="brand-logo" src="assets/img/logo-480.png" width="480" height="189" alt="" aria-hidden="true">
         <button class="nav-close" type="button" aria-label="<?= e(t('nav.close')) ?>">×</button>
       </div>
       <?php foreach ($nav as $key => [$href, $label]): ?>
