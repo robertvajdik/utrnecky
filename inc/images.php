@@ -203,6 +203,13 @@ function share_button(string $url, string $title, string $class = ''): string
         . '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>' . '<span>' . e(t('share.button')) . '</span></button>';
 }
 
+/** "1 fotka", "3 fotky", "7 fotek" / "1 photo", "7 photos" */
+function photo_count(int $n): string
+{
+    $key = $n === 1 ? 'gal.count1' : ($n >= 2 && $n <= 4 ? 'gal.count2' : 'gal.count');
+    return t($key, ['n' => $n]);
+}
+
 /** Caption shown on the web: own caption, else the event title. */
 function gallery_caption(array $p): string
 {

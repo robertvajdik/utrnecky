@@ -50,13 +50,14 @@ if ($sharePhoto) {
 }
 
 $idx = 0; // running index across all lists for the single lightbox
-$renderList = function (array $list, string $class = 'gallery') use (&$idx): void {
+$renderList = function (array $list, string $class = 'gallery', int $bigFirst = 0) use (&$idx): void {
     echo '<ul class="' . $class . '">';
-    foreach ($list as $p) {
+    foreach ($list as $n => $p) {
+        $src = $n < $bigFirst ? $p['file'] : $p['thumb'];
         $cap = gallery_caption($p);
         $alt = $cap !== '' ? $cap : t('gal.photo', ['n' => $idx + 1]);
-        echo '<li><a href="' . e($p['file']) . '" data-index="' . $idx . '" data-id="' . (int) $p['id'] . '" data-caption="' . e($cap) . '" data-share="' . e(gallery_share_url((int) $p['id'])) . '">'
-            . '<img src="' . e($p['thumb']) . '" alt="' . e($alt) . '" loading="lazy" decoding="async" width="' . (int) $p['width'] . '" height="' . (int) $p['height'] . '">'
+        echo '<li><a href="' . e($p['file']) . '" style="--img:url(\'' . e($p['thumb']) . '\')" data-index="' . $idx . '" data-id="' . (int) $p['id'] . '" data-caption="' . e($cap) . '" data-share="' . e(gallery_share_url((int) $p['id'])) . '">'
+            . '<img src="' . e($src) . '" alt="' . e($alt) . '" loading="lazy" decoding="async" width="' . (int) $p['width'] . '" height="' . (int) $p['height'] . '">'
             . (loc($p, 'caption') !== '' ? '<span class="gallery-cap">' . e(loc($p, 'caption')) . '</span>' : '')
             . '</a></li>';
         $idx++;
@@ -75,16 +76,20 @@ require ROOT . '/inc/header.php';
 </section>
 
 <?php if ($shop): ?>
+<?php $shopN = count($shop); ?>
 <section class="gal-pinned" id="vinoteka" aria-labelledby="vinoteka-h">
   <div class="wrap wrap-full">
-    <div class="gal-pinned-head">
-      <div>
-        <h2 class="h2" id="vinoteka-h"><?= e(t('gal.shop')) ?></h2>
-        <p class="gal-pinned-lead"><?= e(t('gal.shop_lead')) ?></p>
+    <div class="gal-pinned-panel">
+      <div class="gal-pinned-head">
+        <div>
+          <p class="gal-kicker"><span aria-hidden="true">★</span> <?= e(t('gal.pinned_kicker')) ?> · <?= e(photo_count($shopN)) ?></p>
+          <h2 class="h2" id="vinoteka-h"><?= e(t('gal.shop')) ?></h2>
+          <p class="gal-pinned-lead"><?= e(t('gal.shop_lead')) ?></p>
+        </div>
+        <?= share_button(gallery_album_url('vinoteka'), t('gal.shop') . ' · ' . cfg('site_name'), 'share-light') ?>
       </div>
-      <?= share_button(gallery_album_url('vinoteka'), t('gal.shop') . ' · ' . cfg('site_name'), 'share-light') ?>
+      <div data-lightbox><?php $renderList($shop, 'gallery-mosaic count-' . min($shopN, 5), $shopN <= 4 ? $shopN : 1); ?></div>
     </div>
-    <div data-lightbox><?php $renderList($shop, 'gallery-mosaic'); ?></div>
   </div>
 </section>
 <?php endif; ?>
@@ -98,12 +103,14 @@ require ROOT . '/inc/header.php';
       <?php if ($shop): ?><h2 class="h3 gal-album-h gal-album-solo"><?= e(t('gal.venue')) ?></h2><?php endif; ?>
       <div data-lightbox><?php $renderList($general); ?></div>
     <?php else: ?>
+      <?php if (count($albums) + ($general ? 1 : 0) > 1): // a jump menu only makes sense for 2+ albums ?>
       <nav class="gal-jump" aria-label="<?= e(t('gal.albums')) ?>">
         <?php if ($general): ?><a href="#dalsi-fotky"><?= e(t('gal.venue')) ?></a><?php endif; ?>
         <?php foreach ($albums as $a): ?>
           <a href="#<?= e(gallery_album_slug((string) $a['ev']['id'])) ?>"><?= e(loc($a['ev'], 'title')) ?> <small><?= e(fmt_date($a['ev']['date'])) ?></small></a>
         <?php endforeach; ?>
       </nav>
+      <?php endif; ?>
       <div data-lightbox>
         <?php if ($general): ?>
           <div class="gal-album" id="dalsi-fotky">
@@ -118,7 +125,7 @@ require ROOT . '/inc/header.php';
           <div class="gal-album" id="<?= e(gallery_album_slug((string) $a['ev']['id'])) ?>">
             <div class="gal-album-head">
               <h2 class="h3 gal-album-h"><?= e(loc($a['ev'], 'title')) ?></h2>
-              <span class="muted"><?= e(fmt_date($a['ev']['date'])) ?> · <?= e(t('gal.count', ['n' => count($a['photos'])])) ?></span>
+              <span class="muted"><?= e(fmt_date($a['ev']['date'])) ?> · <?= e(photo_count(count($a['photos']))) ?></span>
               <a class="link" href="event?id=<?= $a['ev']['id'] ?>"><?= e(t('gal.event_link')) ?> →</a>
               <?= share_button(gallery_album_url((string) $a['ev']['id']), loc($a['ev'], 'title') . ' · ' . cfg('site_name')) ?>
             </div>
