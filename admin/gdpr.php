@@ -16,11 +16,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['
         header('Content-Disposition: attachment; filename="hoste-' . $stamp . '.csv"');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF"); // BOM: Excel opens UTF-8 (diacritics) correctly
-        fputcsv($out, ['Jméno', 'E-mail', 'Telefon', 'Rezervace stolů', 'Rezervace na akce', 'Poptávky', 'První záznam', 'Poslední záznam'], ';', '"', '');
+        fputcsv($out, ['Jméno', 'E-mail', 'Telefon', 'Rezervace stolů', 'Rezervace na akce', 'Poptávky', 'Poukazy', 'První záznam', 'Poslední záznam'], ';', '"', '');
         // a value starting with = + - @ would run as a formula in Excel: prefix it with a tab (keeps +420… readable)
         $safe = fn($v) => preg_match('/^[=+\-@]/', (string) $v) ? "\t" . $v : (string) $v;
         foreach ($people as $pp) {
-            fputcsv($out, [$safe($pp['name']), $safe($pp['email']), $safe($pp['phone']), $pp['table'], $pp['event'], $pp['inquiry'],
+            fputcsv($out, [$safe($pp['name']), $safe($pp['email']), $safe($pp['phone']), $pp['table'], $pp['event'], $pp['inquiry'], $pp['voucher'],
                 date('j. n. Y', strtotime((string) $pp['first'])), date('j. n. Y', strtotime((string) $pp['last']))], ';', '"', '');
         }
         fclose($out);
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $valid) {
 
 $found = $valid ? gdpr_find($email) : null;
 $total = $found ? array_sum(array_map('count', $found)) : 0;
-$labels = ['table' => 'Rezervace stolů', 'event' => 'Rezervace na akce', 'inquiry' => 'Poptávky soukromých akcí'];
+$labels = ['table' => 'Rezervace stolů', 'event' => 'Rezervace na akce', 'inquiry' => 'Poptávky soukromých akcí', 'voucher' => 'Dárkové poukazy'];
 $people = gdpr_people($filter);
 $peopleTotal = $filter === '' ? count($people) : count(gdpr_people());
 
@@ -122,7 +122,7 @@ admin_header('GDPR', 'gdpr');
   <?php else: ?>
   <div class="tbl-wrap">
   <table class="tbl gdpr-people">
-    <thead><tr><th>Host</th><th>Telefon</th><th class="num" title="Rezervace stolů">Stoly</th><th class="num" title="Rezervace na akce">Akce</th><th class="num" title="Poptávky soukromých akcí">Poptávky</th><th>Poslední záznam</th><th></th></tr></thead>
+    <thead><tr><th>Host</th><th>Telefon</th><th class="num" title="Rezervace stolů">Stoly</th><th class="num" title="Rezervace na akce">Akce</th><th class="num" title="Poptávky soukromých akcí">Poptávky</th><th class="num" title="Objednávky dárkových poukazů">Poukazy</th><th>Poslední záznam</th><th></th></tr></thead>
     <tbody>
       <?php foreach ($people as $pp): ?>
         <tr<?= $pp['email'] === $email ? ' class="is-current"' : '' ?>>
@@ -131,6 +131,7 @@ admin_header('GDPR', 'gdpr');
           <td class="num"><?= $pp['table'] ?: '–' ?></td>
           <td class="num"><?= $pp['event'] ?: '–' ?></td>
           <td class="num"><?= $pp['inquiry'] ?: '–' ?></td>
+          <td class="num"><?= $pp['voucher'] ?: '–' ?></td>
           <td class="nowrap"><?= e(date('j. n. Y', strtotime((string) $pp['last']))) ?></td>
           <td class="nowrap"><a href="gdpr?email=<?= e(rawurlencode($pp['email'])) ?>">Detail / export / smazat</a></td>
         </tr>

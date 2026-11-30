@@ -545,6 +545,7 @@ function send_mail(string $to, string $subject, string $body, ?string $replyTo =
 {
     $from = (string) cfg('mail_from');
     if ($from === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        mail_log($from === '' ? 'není nastaven odesílatel (mail_from v config.php)' : 'neplatný e-mail příjemce');
         return false;
     }
     // replies go to the guest (admin notifications) or to the venue mailbox (guest confirmations)
@@ -562,7 +563,17 @@ function send_mail(string $to, string $subject, string $body, ?string $replyTo =
         $headers[] = "Reply-To: $replyTo";
     }
     // -f sets the envelope sender (better delivery / SPF on most hosts)
-    return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, implode("\r\n", $headers), '-f' . $from);
+    $ok = @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, implode("\r\n", $headers), '-f' . $from);
+    if (!$ok) {
+        mail_log('PHP mail() selhalo (' . $subject . ')');
+    }
+    return $ok;
+}
+
+/** Short log of failed e-mails in data/mail.log (no message content, no passwords) – shown in admin → Nastavení. */
+function mail_log(string $msg): void
+{
+    @file_put_contents(ROOT . '/data/mail.log', date('Y-m-d H:i:s') . ' ' . preg_replace('/\s+/', ' ', $msg) . "\n", FILE_APPEND | LOCK_EX);
 }
 
 const NOTIFY_TYPES = ['table' => 'Rezervace stolu', 'event' => 'Rezervace na akci', 'inquiry' => 'Poptávka soukromé akce', 'voucher' => 'Objednávka dárkového poukazu'];

@@ -84,13 +84,13 @@ function voucher_total(array $v): int
 }
 
 /** Payment / pickup instructions for the order e-mail and the thank-you page. */
-function voucher_pay_text(array $v, string $l): string
+function voucher_pay_text(array $v, string $l, bool $qrLink = true): string
 {
     $tr = fn(string $k, array $vars = []) => t_lang($l, $k, $vars);
     if ($v['payment'] === 'transfer') {
         return $tr('voucher.pay_transfer', [
             'account' => voucher_cfg()['account'], 'vs' => voucher_vs($v), 'total' => fmt_price(voucher_total($v)),
-        ]);
+        ]) . ($qrLink && voucher_iban() ? "\n\n" . $tr('voucher.pay_qr_link', ['link' => voucher_url($v)]) : '');
     }
     return $tr('voucher.pay_shop', ['total' => fmt_price(voucher_total($v)), 'address' => (string) cfg('address')]);
 }
@@ -115,4 +115,51 @@ function voucher_mark_paid(int $id): void
     $months = voucher_cfg()['months'];
     q("UPDATE vouchers SET status = 'paid', paid_at = COALESCE(paid_at, ?), valid_until = COALESCE(valid_until, ?) WHERE id = ?",
         [date('Y-m-d H:i:s'), date('Y-m-d', strtotime("+$months months")), $id]);
+}
+
+/* ---------- QR Platba (Czech bank QR payment, SPD format) ---------- */
+
+/**
+ * IBAN of the shop's account from admin → Nastavení: accepts an IBAN ("CZ65 0800 …")
+ * or a Czech account number ("19-2000145399/0800", "2000145399/0800"). Empty when it can't be read.
+ */
+function voucher_iban(?string $account = null): string
+{
+    $a = strtoupper(preg_replace('/\s+/', '', $account ?? voucher_cfg()['account']));
+    if (preg_match('/^CZ\d{22}$/', $a)) {
+        return $a;
+    }
+    if (!preg_match('/^(?:(\d{1,6})-)?(\d{2,10})\/(\d{4})$/', $a, $m)) {
+        return '';
+    }
+    $bban = $m[3] . str_pad($m[1], 6, '0', STR_PAD_LEFT) . str_pad($m[2], 10, '0', STR_PAD_LEFT);
+    // ISO 7064 mod 97-10: country "CZ" = 12 35, checksum placeholder 00
+    $mod = 0;
+    foreach (str_split($bban . '123500') as $d) {
+        $mod = ($mod * 10 + (int) $d) % 97;
+    }
+    return 'CZ' . str_pad((string) (98 - $mod), 2, '0', STR_PAD_LEFT) . $bban;
+}
+
+/** Payment string read by Czech banking apps. */
+function voucher_spd(array $v): string
+{
+    return 'SPD*1.0*ACC:' . voucher_iban() . '*AM:' . voucher_total($v) . '.00*CC:CZK*X-VS:' . voucher_vs($v)
+         . '*MSG:DARKOVY POUKAZ ' . voucher_vs($v);
+}
+
+/** QR code image (rendered by api.qrserver.com – it only receives the shop's account, amount and order number). */
+function voucher_qr_url(array $v): string
+{
+    return 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&ecc=M&data=' . rawurlencode(voucher_spd($v));
+}
+
+/** QR payment block for web pages (empty unless the order is paid by transfer and not paid yet). */
+function voucher_qr_html(array $v): string
+{
+    if ($v['payment'] !== 'transfer' || $v['status'] !== 'new' || !voucher_iban()) {
+        return '';
+    }
+    return '<figure class="voucher-qr"><img src="' . e(voucher_qr_url($v)) . '" width="200" height="200" alt="QR Platba ' . e(fmt_price(voucher_total($v))) . '">'
+         . '<figcaption>' . e(t('voucher.qr')) . '</figcaption></figure>';
 }

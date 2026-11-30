@@ -71,6 +71,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'operator_address' => post('operator_address', 200),
         'retention_months' => max(1, min(120, (int) post('retention_months'))),
         'notify_types'     => array_values(array_intersect(array_keys(NOTIFY_TYPES), (array) ($_POST['notify_types'] ?? []))),
+        'notify_known'     => array_keys(NOTIFY_TYPES),
+        'voucher_enabled'  => !empty($_POST['voucher_enabled']),
+        'voucher_amounts'  => array_values(array_unique(array_filter(array_map('intval', preg_split('/[,;]+/', preg_replace('/[^0-9,;]/', '', post('voucher_amounts', 100)))), fn($a) => $a >= 100))),
+        'voucher_account'  => post('voucher_account', 60),
+        'voucher_months'   => max(1, min(60, (int) post('voucher_months'))),
         'table_enabled'    => !empty($_POST['table_enabled']),
         'table_capacity'   => max(1, (int) post('table_capacity')),
         'table_max_guests' => max(1, (int) post('table_max_guests')),
@@ -116,6 +121,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($new['ga_id'] !== '' && !preg_match('/^G-[A-Z0-9]{4,20}$/', $new['ga_id'])) $errors[] = 'Google Analytics: ID má tvar G-XXXXXXXXXX.';
     if ($new['site_url'] !== '' && !preg_match('~^https?://[a-z0-9.\-]+(:\d+)?(/[^\s]*)?$~i', $new['site_url'])) $errors[] = 'Adresa webu musí začínat http:// nebo https://';
+    if (!$new['voucher_amounts']) $errors[] = 'Dárkové poukazy: zadejte aspoň jednu hodnotu (např. 1000, 2000, 3000).';
+    if ($new['voucher_account'] !== '' && !voucher_iban($new['voucher_account'])) $errors[] = 'Dárkové poukazy: číslo účtu zadejte jako 123456789/0800, 19-123456789/0800 nebo IBAN (kvůli QR platbě).';
     if (($new['recaptcha_site'] === '') !== ($new['recaptcha_secret'] === '')) $errors[] = 'reCAPTCHA: vyplňte oba klíče (Site key i Secret key), nebo žádný.';
 
     if (!$errors) {
@@ -266,7 +273,14 @@ admin_header('Nastavení', 'settings');
     </div>
   </section>
 
-  <?php $nt = setting('notify_types'); $nt = is_array($nt) ? $nt : array_keys(NOTIFY_TYPES); $rcp = admin_emails(); ?>
+  <?php
+    $nt = setting('notify_types');
+    $nt = is_array($nt) ? $nt : array_keys(NOTIFY_TYPES);
+    // a type added after the last save (e.g. vouchers) is on by default
+    $nt = array_merge($nt, array_diff(array_keys(NOTIFY_TYPES), (array) setting('notify_known', ['table', 'event', 'inquiry'])));
+    $rcp = admin_emails();
+    $mailLog = is_file(ROOT . '/data/mail.log') ? array_slice(file(ROOT . '/data/mail.log', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -8) : [];
+  ?>
   <section class="card" id="notifikace">
     <h2 class="adm-h2">E-mailové notifikace pro správce</h2>
     <fieldset class="alg-set">
@@ -281,6 +295,12 @@ admin_header('Nastavení', 'settings');
       <?= !empty(cfg('smtp')['host']) ? '· přes SMTP <code>' . e(cfg('smtp')['host']) . '</code>' : '· přes PHP mail()' ?>
       · odpovědi na <code><?= e((string) cfg('mail_reply_to')) ?></code>. Hosté zároveň dostávají potvrzení o přijetí rezervace.</p>
     <button class="btn btn-sm btn-outline" form="test-mail-form">Poslat testovací e-mail sobě</button>
+    <?php if ($mailLog): ?>
+      <details class="mail-log">
+        <summary class="txt-err small">Poslední chyby odesílání (<?= count($mailLog) ?>)</summary>
+        <pre class="small"><?= e(implode("\n", array_reverse($mailLog))) ?></pre>
+      </details>
+    <?php endif; ?>
   </section>
 
   <?php $bc = booking_cfg(); ?>
@@ -325,6 +345,19 @@ admin_header('Nastavení', 'settings');
       <label class="field"><span>Cena pronájmu</span><input name="private_price" value="<?= $v('private_price', '7 000 Kč') ?>" placeholder="7 000 Kč"></label>
     </div>
     <p class="muted small">Zobrazuje se na stránce Soukromé akce. Hosté ve formuláři volí, zda chtějí catering.</p>
+  </section>
+
+  <?php $vc = voucher_cfg(); ?>
+  <section class="card" id="poukazy">
+    <h2 class="adm-h2">Dárkové poukazy</h2>
+    <label class="check"><input type="checkbox" name="voucher_enabled" value="1"<?= $vc['enabled'] ? ' checked' : '' ?>><span><strong>Prodávat poukazy online</strong> (stránka <a href="../poukazy" target="_blank" rel="noopener">/poukazy</a>)</span></label>
+    <div class="field-row field-row-3">
+      <label class="field"><span>Hodnoty poukazů (Kč, oddělené čárkou)</span><input name="voucher_amounts" value="<?= e(implode(', ', $vc['amounts'])) ?>" placeholder="1000, 2000, 3000"></label>
+      <label class="field"><span>Číslo účtu pro platby</span><input name="voucher_account" value="<?= e($vc['account']) ?>" placeholder="123456789/0800"></label>
+      <label class="field"><span>Platnost (měsíců od zaplacení)</span><input type="number" name="voucher_months" min="1" max="60" value="<?= $vc['months'] ?>"></label>
+    </div>
+    <p class="muted small">Z čísla účtu se zákazníkovi vytvoří <strong>QR platba</strong> (částka + variabilní symbol = číslo objednávky). Bez čísla účtu jde poukaz jen vyzvednout a zaplatit na místě.
+      Platby kontrolujte na účtu a potvrďte je v sekci <a href="vouchers">Dárkové poukazy</a> – poukaz k tisku pak odejde zákazníkovi e-mailem.</p>
   </section>
 
   <section class="card" id="pivo">

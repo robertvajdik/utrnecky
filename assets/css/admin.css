@@ -201,3 +201,36 @@ pre.code { background: var(--navy-950); color: var(--blue-100); padding: 1rem; b
 .new-event { border: 1px solid var(--blue-200); border-radius: 12px; padding: .8rem 1rem .2rem; margin: 0 0 1rem; background: var(--blue-50); }
 .new-event legend { padding: 0 .4rem; font-weight: 600; color: var(--navy-800); }
 .new-event[hidden] { display: none; }
+
+.mail-log { margin-top: 1rem; }
+.mail-log pre { white-space: pre-wrap; background: var(--blue-50); padding: .8rem; border-radius: 8px; max-height: 220px; overflow: auto; }
+
+/* gift vouchers */
+.voucher-lookup { display: flex; gap: .8rem; align-items: end; flex-wrap: wrap; }
+.voucher-lookup .field { margin: 0; flex: 1 1 220px; max-width: 320px; }
+.voucher-lookup input { text-transform: uppercase; font-family: ui-monospace, Consolas, monospace; letter-spacing: .05em; }
+.voucher-check { margin-top: 1rem; padding: .9rem 1.1rem; border-radius: 10px; display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.voucher-check p { margin: 0; }
+.voucher-check.is-ok { background: #dff3ea; color: var(--ok); }
+.voucher-check.is-bad { background: #fbe3e6; color: var(--err); }
+.voucher-filter { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-weight: 600; font-size: .92rem; }
+.voucher-bar { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; justify-content: space-between; margin: 1.2rem 0 .8rem; }
+.voucher-search { display: flex; gap: .4rem; align-items: center; }
+.voucher-search input { padding: .4rem .6rem; font-size: .9rem; width: 220px; }
+.vou-card { padding: .4rem .8rem; }
+.vou-tbl td { padding: .55rem .5rem; vertical-align: middle; }
+.vou-tbl tfoot td { border-top: 2px solid var(--blue-100); border-bottom: 0; }
+.vou-tbl .voucher-codes { display: table-cell; max-width: 150px; }
+.vou-tbl .voucher-codes code { display: inline-block; margin: 0 .25rem .25rem 0; font-size: .8rem; padding: .15rem .4rem; }
+.vou-actions { flex-wrap: nowrap; gap: .4rem; }
+.vou-actions .btn-sm { padding: .35rem .65rem; font-size: .8rem; }
+.vou-more { margin-top: .2rem; font-size: .85rem; }
+.vou-more summary { cursor: pointer; color: var(--blue-600); font-size: .8rem; }
+.vou-more div { margin-top: .2rem; }
+.vou-tbl tr:target td { background: #fdf8e6; }
+@media (max-width: 1100px) { .vou-actions { flex-wrap: wrap; justify-content: flex-start; } }
+.voucher-filter a { text-decoration: none; }
+.voucher-filter a[aria-current] { color: var(--navy-900); text-decoration: underline; }
+.voucher-codes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.voucher-codes code { padding: .25rem .5rem; border-radius: 6px; background: var(--blue-50); font-size: .9rem; }
+.voucher-codes code.is-used { text-decoration: line-through; color: var(--muted); }

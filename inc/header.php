@@ -9,9 +9,13 @@ $nav = [
     'menu'    => ['menu', t('nav.menu')],
     'events'  => ['events', t('nav.events')],
     'private' => ['private', t('nav.private')],
+    'vouchers' => ['poukazy', t('nav.vouchers')],
     'gallery' => ['galerie', t('nav.gallery')],
     'contact' => ['./#kontakt', t('nav.contact')],
 ];
+if (!voucher_cfg()['enabled']) {
+    unset($nav['vouchers']);
+}
 if (!q_val('SELECT COUNT(*) FROM gallery')) {
     unset($nav['gallery']); // shown once the first photo is uploaded
 }
@@ -66,7 +70,7 @@ $canonical = with_lang($selfUrl, lang());
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=35">
+  <link rel="stylesheet" href="assets/css/style.css?v=37">
   <?= json_ld(ld_business()) ?>
   <?php foreach ($jsonld ?? [] as $ld) echo json_ld($ld); ?>
 </head>

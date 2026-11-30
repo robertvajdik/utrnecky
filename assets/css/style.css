@@ -639,3 +639,69 @@ html { -webkit-tap-highlight-color: transparent; }
   .menu-amount { min-width: 3.4rem; font-size: .82rem; }
   .menu-price { margin-left: auto; padding-left: .5rem; }
 }
+
+/* ---------- gift vouchers ---------- */
+.voucher-amounts { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.voucher-amounts legend { grid-column: 1 / -1; }
+.voucher-amounts .radio { justify-content: center; font: 700 1.15rem/1.2 var(--serif); }
+.voucher-amounts .field-error { grid-column: 1 / -1; }
+.field-qty input { max-width: 120px; }
+.radio.is-disabled { opacity: .45; cursor: not-allowed; }
+.voucher-total { margin: .2rem 0 0; font-weight: 700; color: var(--navy-800); text-align: center; }
+.voucher-total:empty { display: none; }
+.voucher-preview {
+  position: relative; display: grid; gap: .3rem; max-width: 420px; aspect-ratio: 1.7; margin: 0 0 2rem; padding: 1.6rem 1.8rem;
+  border-radius: var(--radius); color: #fff; box-shadow: var(--shadow); overflow: hidden; align-content: center;
+  background: radial-gradient(circle at 85% 20%, var(--blue-500), transparent 55%), linear-gradient(135deg, var(--navy-700), var(--navy-950));
+}
+.voucher-preview::after { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 10px; pointer-events: none; }
+.vp-kicker { font: 700 .72rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--blue-200); }
+.vp-amount { font: 700 clamp(2.2rem, 6vw, 3.2rem)/1 var(--serif); }
+.vp-brand { font: 400 1.7rem/1 var(--script); color: var(--blue-200); }
+.vp-for { font-weight: 600; font-size: .95rem; }
+.vp-msg { font: 400 1.45rem/1.2 var(--script); white-space: pre-line; overflow-wrap: anywhere; max-height: 5.2em; overflow: hidden; }
+.vp-for:empty, .vp-msg:empty { display: none; }
+.voucher-preview { aspect-ratio: auto; min-height: 240px; }
+.field-hint { display: block; margin-top: .3rem; font-size: .8rem; color: var(--muted); font-weight: 400; }
+.voucher-qr { margin: 1rem auto; text-align: center; }
+.voucher-qr img { margin: 0 auto; border-radius: 10px; border: 1px solid var(--blue-200); background: #fff; }
+.voucher-qr figcaption { margin-top: .5rem; font-size: .88rem; color: var(--muted); }
+.voucher-pay { padding: 1rem 1.2rem; border-radius: 10px; background: var(--blue-50); font-weight: 600; color: var(--navy-800); }
+
+/* printable voucher (poukaz?t=…) */
+.vprint-page { background: var(--cream); padding: 1.5rem 1rem 3rem; }
+.vprint-wait { max-width: 460px; margin: 3rem auto; text-align: center; }
+.vprint-wait > img { margin: 0 auto 1rem; height: auto; }
+.vprint-wait .voucher-pay { text-align: left; }
+.vprint-bar { display: flex; gap: 1rem; justify-content: center; align-items: center; margin-bottom: 1.5rem; }
+.vprint {
+  display: grid; grid-template-columns: 34% 1fr; max-width: 820px; aspect-ratio: 1.414; margin: 0 auto 2rem;
+  background: #fff; border-radius: 6px; box-shadow: var(--shadow); overflow: hidden; break-inside: avoid; page-break-after: always;
+}
+.vprint:last-child { page-break-after: auto; }
+.vprint-side { display: grid; place-items: center; padding: 1.5rem; background: linear-gradient(160deg, var(--navy-700), var(--navy-950)); }
+.vprint-side svg { width: 100%; max-width: 200px; height: auto; }
+.vprint-main { display: flex; flex-direction: column; justify-content: center; padding: clamp(1.2rem, 4vw, 3rem); border: 1px solid var(--blue-100); }
+.vprint-logo { width: 170px; height: auto; margin-bottom: 1rem; }
+.vprint-kicker { margin: 0; font: 700 .78rem/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.vprint-value { margin: .4rem 0 1rem; font: 700 clamp(2.4rem, 7vw, 4rem)/1 var(--serif); color: var(--navy-800); }
+.vprint-value small { display: block; font: 400 1.6rem/1.2 var(--script); color: var(--blue-600); }
+.vprint-for { margin: 0 0 .3rem; font-size: 1.1rem; }
+.vprint-ded { margin: 0 0 1rem; font: 400 1.7rem/1.25 var(--script); color: var(--navy-700); overflow-wrap: anywhere; }
+.vprint-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem 1.2rem; margin: auto 0 0; padding-top: 1rem; border-top: 1px solid var(--blue-100); }
+.vprint-meta dt { font: 700 .66rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+.vprint-meta dd { margin: 0; font-weight: 600; font-size: .92rem; }
+.vprint-code { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem !important; letter-spacing: .06em; color: var(--navy-800); }
+.vprint.is-used { opacity: .5; }
+@media (max-width: 600px) {
+  .vprint { grid-template-columns: 1fr; aspect-ratio: auto; }
+  .vprint-side { padding: 1rem; }
+  .vprint-side svg { max-width: 110px; }
+}
+@media print {
+  @page { size: A5 landscape; margin: 0; }
+  .vprint-page { background: #fff; padding: 0; }
+  .vprint-bar { display: none; }
+  .vprint { width: 210mm; height: 148mm; max-width: none; aspect-ratio: auto; margin: 0; box-shadow: none; border-radius: 0; }
+  .vprint-side, .voucher-preview { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

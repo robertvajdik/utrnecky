@@ -9,6 +9,7 @@ const SEO_PAGES = [
     'menu'    => 'Nápojový lístek',
     'events'  => 'Akce',
     'private' => 'Soukromé akce',
+    'vouchers' => 'Dárkové poukazy',
     'gallery' => 'Fotogalerie',
 ];
 
@@ -67,6 +68,14 @@ function seo_suggestions(): array
                 'title_en' => 'Private events and company parties',
                 'desc_en'  => 'A company Christmas party, a birthday or a family celebration at U Trnečky wine bar in Uherské Hradiště. We’ll prepare a tailored offer.',
                 'kw_en'    => 'private events, company party, Christmas party, celebration Uherské Hradiště, venue hire',
+            ],
+            'vouchers' => [
+                'title_cs' => 'Dárkové poukazy na víno',
+                'desc_cs'  => 'Dárkový poukaz do vinotéky U Trnečky v Uherském Hradišti v hodnotě 1 000, 2 000 nebo 3 000 Kč. Objednáte online, zaplatíte QR kódem a poukaz vám pošleme e-mailem.',
+                'kw_cs'    => 'dárkový poukaz na víno, poukaz vinotéka, dárek víno Uherské Hradiště, voucher',
+                'title_en' => 'Wine gift vouchers',
+                'desc_en'  => 'A gift voucher for U Trnečky wine bar in Uherské Hradiště worth CZK 1,000, 2,000 or 3,000. Order online, pay by QR code and get it by email.',
+                'kw_en'    => 'wine gift voucher, wine bar voucher, wine gift Uherské Hradiště',
             ],
             'gallery' => [
                 'title_cs' => 'Fotogalerie',

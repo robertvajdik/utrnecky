@@ -97,7 +97,6 @@ function smtp_expect($fp, $expect): string
 function smtp_fail(string $msg): bool
 {
     $GLOBALS['smtp_error'] = $msg;
-    // short log for diagnosis (no message content, no passwords)
-    @file_put_contents(ROOT . '/data/mail.log', date('Y-m-d H:i:s') . ' SMTP: ' . preg_replace('/\s+/', ' ', $msg) . "\n", FILE_APPEND | LOCK_EX);
+    mail_log('SMTP: ' . $msg);
     return false;
 }

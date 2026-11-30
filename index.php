@@ -105,6 +105,16 @@ require ROOT . '/inc/header.php';
           <a class="link" href="private"><?= e(t('services.private.cta')) ?> →</a>
         </div>
       </div>
+      <?php if (voucher_cfg()['enabled']): ?>
+      <div class="feature">
+        <svg class="feature-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M3 12h18M12 8v13M12 8c-1.5-3-5-4-5.5-2S9 8 12 8zm0 0c1.5-3 5-4 5.5-2S15 8 12 8z"/></svg>
+        <div>
+          <h3><?= e(t('services.voucher.title')) ?></h3>
+          <p><?= e(t('services.voucher.text')) ?></p>
+          <a class="link" href="poukazy"><?= e(t('services.voucher.cta')) ?> →</a>
+        </div>
+      </div>
+      <?php endif; ?>
     </div>
     <div>
       <h2 class="h2"><?= e(t('offer.title')) ?></h2>

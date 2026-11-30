@@ -128,6 +128,7 @@ admin_header('Přehled', 'dashboard');
   <a class="stat" href="events"><span class="stat-n"><?= count(upcoming_events()) ?></span><span>nadcházejících akcí</span></a>
   <a class="stat" href="events"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM reservations WHERE status = 'new'") ?></span><span>nových rezervací</span></a>
   <a class="stat" href="inquiries"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM inquiries WHERE status = 'new'") ?></span><span>nových poptávek</span></a>
+  <a class="stat" href="vouchers"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM vouchers WHERE status IN ('new', 'paid')") ?></span><span>poukazů k vyřízení</span></a>
   <a class="stat" href="menu"><span class="stat-n"><?= (int) q_val('SELECT COUNT(*) FROM menu_items WHERE active = 1') ?></span><span>položek na lístku</span></a>
   <?php $beerFixed = setting('beer_today'); $beerFixed = is_array($beerFixed) && ($beerFixed['date'] ?? '') === today(); ?>
   <div class="stat stat-beer" id="pivo">

@@ -105,7 +105,7 @@ function db_migrate(PDO $pdo, string $driver): void
     } catch (PDOException $e) {
         $ver = 0;
     }
-    if ($ver >= 9) {
+    if ($ver >= 10) {
         return;
     }
 
@@ -277,6 +277,17 @@ function db_migrate(PDO $pdo, string $driver): void
         created_at DATETIME NOT NULL
     )$tail");
     $pdo->prepare("UPDATE meta SET v = '9' WHERE k = 'schema'")->execute();
+
+    // v10: voucher notifications on (the settings form showed the new type unchecked, so a save turned it off)
+    $raw = $pdo->query("SELECT v FROM meta WHERE k = 'settings'")->fetchColumn();
+    if ($raw !== false) {
+        $s = json_decode((string) $raw, true) ?: [];
+        if (isset($s['notify_types']) && is_array($s['notify_types']) && !in_array('voucher', $s['notify_types'], true)) {
+            $s['notify_types'][] = 'voucher';
+            $pdo->prepare("UPDATE meta SET v = ? WHERE k = 'settings'")->execute([json_encode($s, JSON_UNESCAPED_UNICODE)]);
+        }
+    }
+    $pdo->prepare("UPDATE meta SET v = '10' WHERE k = 'schema'")->execute();
 }
 
 /** Ukázková data – v administraci je můžete upravit nebo smazat. */

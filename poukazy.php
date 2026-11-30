@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($old['delivery'] === 'email' && $old['payment'] === 'shop') $errors['payment'] = t('err.voucher_pay_email');
         if ($old['name'] === '') $errors['name'] = t('err.required');
         if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = t('err.email');
-        if (empty($_POST['consent'])) $errors['consent'] = t('err.consent');
+        if (empty($_POST['consent'])) $errors['consent'] = t('err.voucher_consent');
 
         if (!$errors) {
             $codes = [];
@@ -58,16 +58,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'qty' => $qty, 'amount' => fmt_price($amount), 'total' => fmt_price(voucher_total($v)), 'vs' => voucher_vs($v),
                 'delivery' => t('voucher.delivery_' . $v['delivery']), 'pay' => voucher_pay_text($v, lang()),
             ];
-            send_mail($old['email'], t('mail.voucher.subject', $vars), t('mail.voucher.body', $vars));
-            notify_admins('voucher', "Objednávka poukazu: {$qty} × " . fmt_price($amount) . ' – ' . $old['name'],
+            if (!send_mail($old['email'], t('mail.voucher.subject', $vars), t('mail.voucher.body', $vars))) {
+                mail_log("poukaz č. {$vars['vs']}: potvrzení zákazníkovi se nepodařilo odeslat");
+            }
+            $sentAdmins = notify_admins('voucher', "Objednávka poukazu: {$qty} × " . fmt_price($amount) . ' – ' . $old['name'],
                 "Objednávka č. {$vars['vs']}\nPoukaz: {$qty} × " . fmt_price($amount) . " = {$vars['total']}\n"
                 . 'Doručení: ' . ($v['delivery'] === 'email' ? 'e-mailem (k tisku)' : 'vyzvednutí ve vinotéce') . "\n"
                 . 'Platba: ' . ($v['payment'] === 'transfer' ? "převodem, VS {$vars['vs']}" : 'na místě při vyzvednutí') . "\n"
                 . "Jméno: {$old['name']}\nE-mail: {$old['email']}\nTelefon: {$old['phone']}\n"
                 . ($old['recipient'] !== '' ? "Pro koho: {$old['recipient']}\n" : '')
-                . ($old['dedication'] !== '' ? "Věnování: {$old['dedication']}\n" : '')
+                . ($old['dedication'] !== '' ? "Vzkaz na poukaz: {$old['dedication']}\n" : '')
                 . ($old['note'] !== '' ? "\n{$old['note']}\n" : ''),
                 $old['email'], 'vouchers#v' . $id);
+            if (!$sentAdmins) {
+                mail_log("poukaz č. {$vars['vs']}: notifikace správcům neodešla (žádný příjemce, vypnutý typ nebo chyba odeslání)");
+            }
             $_SESSION['voucher_done'] = $id;
             redirect('poukazy?ok=' . $id);
         }
@@ -94,6 +99,8 @@ require ROOT . '/inc/header.php';
       <div class="voucher-preview" aria-hidden="true">
         <span class="vp-kicker"><?= e(t('voucher.card_kicker')) ?></span>
         <span class="vp-amount"><?= e(fmt_price((int) ($done['amount'] ?? $old['amount']) ?: $vc['amounts'][0])) ?></span>
+        <span class="vp-for" data-vp-for><?= $old['recipient'] !== '' ? e(t('vprint.for')) . ': ' . e($old['recipient']) : '' ?></span>
+        <span class="vp-msg" data-vp-msg><?= e($old['dedication']) ?></span>
         <span class="vp-brand"><?= e(cfg('site_name')) ?></span>
       </div>
       <ul class="checklist">
@@ -107,7 +114,8 @@ require ROOT . '/inc/header.php';
     <?php if ($done): ?>
       <h2 class="h3"><?= e(t('voucher.thanks')) ?></h2>
       <p><?= e(t('voucher.thanks_text', ['qty' => (int) $done['qty'], 'amount' => fmt_price((int) $done['amount']), 'email' => $done['email']])) ?></p>
-      <div class="voucher-pay"><?= nl2br(e(voucher_pay_text($done, lang()))) ?></div>
+      <?= voucher_qr_html($done) ?>
+      <div class="voucher-pay"><?= nl2br(e(voucher_pay_text($done, lang(), false))) ?></div>
       <p class="muted small"><?= e(t('voucher.thanks_' . $done['delivery'])) ?></p>
       <p><a class="link" href="./"><?= e(t('nav.home')) ?> →</a></p>
     <?php else: ?>
@@ -142,9 +150,10 @@ require ROOT . '/inc/header.php';
           <?= $err('payment') ?>
         </fieldset>
         <label class="field"><span><?= e(t('voucher.recipient')) ?> <small>(<?= e(t('form.optional')) ?>)</small></span>
-          <input name="recipient" maxlength="120" placeholder="<?= e(t('voucher.recipient_ph')) ?>" value="<?= e($old['recipient']) ?>"></label>
+          <input name="recipient" data-for-label="<?= e(t('vprint.for')) ?>" maxlength="120" placeholder="<?= e(t('voucher.recipient_ph')) ?>" value="<?= e($old['recipient']) ?>"></label>
         <label class="field"><span><?= e(t('voucher.dedication')) ?> <small>(<?= e(t('form.optional')) ?>)</small></span>
-          <textarea name="dedication" rows="2" maxlength="300" placeholder="<?= e(t('voucher.dedication_ph')) ?>"><?= e($old['dedication']) ?></textarea></label>
+          <textarea name="dedication" rows="3" maxlength="300" aria-describedby="ded-hint" placeholder="<?= e(t('voucher.dedication_ph')) ?>"><?= e($old['dedication']) ?></textarea>
+          <small class="field-hint" id="ded-hint" data-tpl="<?= e(t('voucher.dedication_hint')) ?>"><?= e(t('voucher.dedication_hint', ['n' => 300 - mb_strlen($old['dedication'])])) ?></small></label>
         <label class="field"><span><?= e(t('form.name')) ?></span>
           <input name="name" required maxlength="120" autocomplete="name" value="<?= e($old['name']) ?>"<?= $field('name') ?>><?= $err('name') ?></label>
         <div class="field-row">

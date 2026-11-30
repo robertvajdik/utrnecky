@@ -327,6 +327,18 @@
       if (email.checked && shop.checked) transfer.checked = true;
     }
   }
+  // the customer's own message and recipient shown live on the preview card
+  var msg = document.querySelector('[data-vp-msg]');
+  var forEl = document.querySelector('[data-vp-for]');
+  var hint = document.getElementById('ded-hint');
+  function preview() {
+    var d = form.elements.dedication, r = form.elements.recipient;
+    if (msg && d) msg.textContent = d.value;
+    if (forEl && r) forEl.textContent = r.value.trim() ? r.getAttribute('data-for-label') + ': ' + r.value.trim() : '';
+    if (hint && d) hint.textContent = hint.getAttribute('data-tpl').replace('{n}', d.maxLength - d.value.length);
+  }
+  form.addEventListener('input', preview);
+  preview();
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   update();
