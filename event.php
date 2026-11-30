@@ -66,6 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $open) {
 }
 
 $ev['booked'] = event_booked($id);
+$evPhotos = gallery_photos(0, $id);
 $left = seats_left($ev);
 $cat = in_array($ev['category'], EVENT_CATEGORIES, true) ? $ev['category'] : 'other';
 $active = 'events';
@@ -137,4 +138,23 @@ require ROOT . '/inc/header.php';
     </aside>
   </div>
 </section>
+<?php if ($evPhotos): ?>
+<section class="section event-photos">
+  <div class="wrap">
+    <h2 class="h2"><?= e(t('gal.event_photos')) ?></h2>
+    <ul class="gallery" data-lightbox>
+      <?php foreach ($evPhotos as $i => $p): $cap = loc($p, 'caption'); ?>
+        <li>
+          <a href="<?= e($p['file']) ?>" data-index="<?= $i ?>" data-caption="<?= e($cap) ?>">
+            <img src="<?= e($p['thumb']) ?>" alt="<?= e($cap !== '' ? $cap : loc($ev, 'title') . ' – ' . t('gal.photo', ['n' => $i + 1])) ?>" loading="lazy" decoding="async"
+                 width="<?= (int) $p['width'] ?>" height="<?= (int) $p['height'] ?>">
+            <?php if ($cap !== ''): ?><span class="gallery-cap"><?= e($cap) ?></span><?php endif; ?>
+          </a>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
+<?php require ROOT . '/inc/lightbox.php'; ?>
+<?php endif; ?>
 <?php require ROOT . '/inc/footer.php';

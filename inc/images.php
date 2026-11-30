@@ -47,10 +47,16 @@ function image_save_resized(string $src, string $dst, int $type, int $max): ?arr
 }
 
 /** Store one uploaded gallery photo; returns the new gallery row id or an error message. */
-function gallery_add_upload(array $f, string $caption_cs = '', string $caption_en = '')
+function gallery_add_upload(array $f, string $caption_cs = '', string $caption_en = '', ?int $eventId = null)
 {
-    if (($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-        return 'soubor se nepodařilo nahrát (příliš velký?)';
+    $err = $f['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($err !== UPLOAD_ERR_OK) {
+        return match ($err) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'soubor je větší než limit serveru (' . ini_size_label('upload_max_filesize') . ')',
+            UPLOAD_ERR_PARTIAL => 'nahrávání se přerušilo, zkuste to znovu',
+            UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE, UPLOAD_ERR_EXTENSION => 'chyba serveru při ukládání souboru',
+            default => 'soubor se nepodařilo nahrát',
+        };
     }
     if (!is_uploaded_file($f['tmp_name'])) {
         return 'neplatný soubor';
@@ -61,13 +67,20 @@ function gallery_add_upload(array $f, string $caption_cs = '', string $caption_e
     $info = @getimagesize($f['tmp_name']);
     $ext = $info ? ([IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]] ?? null) : null;
     if (!$ext) {
-        return 'není to obrázek JPG, PNG ani WebP';
+        return 'není to obrázek JPG, PNG ani WebP (fotky z iPhonu ve formátu HEIC převeďte na JPG)';
+    }
+    // a 12–50 Mpx phone photo needs ~4–5 bytes per pixel in GD
+    if (ini_bytes('memory_limit') > 0 && ini_bytes('memory_limit') < 512 << 20) {
+        @ini_set('memory_limit', '512M');
     }
     $dir = ROOT . '/' . GALLERY_DIR;
     if (!is_dir($dir)) {
         mkdir($dir, 0775, true);
     }
     $name = date('Ymd') . '-' . bin2hex(random_bytes(5));
+    if (!is_writable($dir)) {
+        return 'složka pro fotky není zapisovatelná (' . GALLERY_DIR . ')';
+    }
     $big = "$name.$ext";
     $thumb = "$name-t.$ext";
     $size = image_save_resized($f['tmp_name'], "$dir/$big", $info[2], 1800);
@@ -81,7 +94,7 @@ function gallery_add_upload(array $f, string $caption_cs = '', string $caption_e
     return db_insert('gallery', [
         'file' => GALLERY_DIR . "/$big", 'thumb' => GALLERY_DIR . "/$thumb", 'width' => $size[0], 'height' => $size[1],
         'caption_cs' => mb_substr($caption_cs, 0, 200), 'caption_en' => mb_substr($caption_en, 0, 200),
-        'sort' => $sort, 'created_at' => date('Y-m-d H:i:s'),
+        'sort' => $sort, 'created_at' => date('Y-m-d H:i:s'), 'event_id' => $eventId ?: null,
     ]);
 }
 
@@ -99,7 +112,39 @@ function gallery_delete(int $id): void
     q('DELETE FROM gallery WHERE id = ?', [$id]);
 }
 
-function gallery_photos(int $limit = 0): array
+/**
+ * Gallery photos in admin order. $eventId: null = all, 0 = only photos without an event, >0 = one event.
+ * Rows of published events carry ev_title_cs/ev_title_en/ev_date.
+ */
+function gallery_photos(int $limit = 0, ?int $eventId = null): array
 {
-    return q_all('SELECT * FROM gallery ORDER BY sort, id' . ($limit ? ' LIMIT ' . $limit : ''));
+    $where = '';
+    $params = [];
+    if ($eventId === 0) {
+        $where = ' WHERE g.event_id IS NULL';
+    } elseif ($eventId !== null) {
+        $where = ' WHERE g.event_id = ?';
+        $params[] = $eventId;
+    }
+    return q_all('SELECT g.*, e.title_cs AS ev_title_cs, e.title_en AS ev_title_en, e.date AS ev_date
+        FROM gallery g LEFT JOIN events e ON e.id = g.event_id AND e.published = 1' . $where .
+        ' ORDER BY g.sort, g.id' . ($limit ? ' LIMIT ' . $limit : ''), $params);
+}
+
+/** Events that have photos: [id, title_cs, title_en, date, published, photos], newest first. */
+function gallery_events(bool $publishedOnly = true): array
+{
+    return q_all('SELECT e.id, e.title_cs, e.title_en, e.date, e.published, COUNT(g.id) AS photos
+        FROM events e JOIN gallery g ON g.event_id = e.id' . ($publishedOnly ? ' WHERE e.published = 1' : '') . '
+        GROUP BY e.id, e.title_cs, e.title_en, e.date, e.published ORDER BY e.date DESC, e.id DESC');
+}
+
+/** Caption shown on the web: own caption, else the event title. */
+function gallery_caption(array $p): string
+{
+    $c = loc($p, 'caption');
+    if ($c === '' && !empty($p['ev_date'])) {
+        $c = loc(['title_cs' => $p['ev_title_cs'], 'title_en' => $p['ev_title_en']], 'title');
+    }
+    return $c;
 }

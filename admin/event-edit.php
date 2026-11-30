@@ -13,6 +13,7 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($_POST['action'] ?? '') === 'delete' && $id) {
         q('DELETE FROM reservations WHERE event_id = ?', [$id]);
+        q('UPDATE gallery SET event_id = NULL WHERE event_id = ?', [$id]); // photos stay in the gallery
         q('DELETE FROM events WHERE id = ?', [$id]);
         write_sitemap();
         flash('success', 'Akce byla smazána.');

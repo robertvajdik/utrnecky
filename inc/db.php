@@ -105,7 +105,7 @@ function db_migrate(PDO $pdo, string $driver): void
     } catch (PDOException $e) {
         $ver = 0;
     }
-    if ($ver >= 6) {
+    if ($ver >= 7) {
         return;
     }
 
@@ -243,6 +243,19 @@ function db_migrate(PDO $pdo, string $driver): void
         $pdo->prepare("UPDATE meta SET v = ? WHERE k = 'settings'")->execute([json_encode($s, JSON_UNESCAPED_UNICODE)]);
     }
     $pdo->prepare("UPDATE meta SET v = '6' WHERE k = 'schema'")->execute();
+
+    // v7: gallery photos can belong to an event ("fotky z akcí")
+    try {
+        $pdo->exec("ALTER TABLE gallery ADD COLUMN event_id $fk NULL");
+    } catch (PDOException $e) {
+        // column already exists
+    }
+    try {
+        $pdo->exec(($my ? 'CREATE INDEX ' : 'CREATE INDEX IF NOT EXISTS ') . 'idx_gallery_event ON gallery(event_id)');
+    } catch (PDOException $e) {
+        // index already exists (MySQL)
+    }
+    $pdo->prepare("UPDATE meta SET v = '7' WHERE k = 'schema'")->execute();
 }
 
 /** Ukázková data – v administraci je můžete upravit nebo smazat. */

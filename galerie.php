@@ -5,6 +5,34 @@ $photos = gallery_photos();
 $active = 'gallery';
 $title = t('gal.title');
 
+// group: general photos first, then one album per (published) event, newest event first
+$general = [];
+$albums = [];
+foreach ($photos as $p) {
+    if (!empty($p['ev_date'])) {
+        $albums[(int) $p['event_id']] ??= ['ev' => ['id' => (int) $p['event_id'], 'title_cs' => $p['ev_title_cs'], 'title_en' => $p['ev_title_en'], 'date' => $p['ev_date']], 'photos' => []];
+        $albums[(int) $p['event_id']]['photos'][] = $p;
+    } else {
+        $general[] = $p;
+    }
+}
+uasort($albums, fn($a, $b) => strcmp($b['ev']['date'], $a['ev']['date']));
+
+$idx = 0; // running index across all lists for the single lightbox
+$renderList = function (array $list) use (&$idx): void {
+    echo '<ul class="gallery">';
+    foreach ($list as $p) {
+        $cap = gallery_caption($p);
+        $alt = $cap !== '' ? $cap : t('gal.photo', ['n' => $idx + 1]);
+        echo '<li><a href="' . e($p['file']) . '" data-index="' . $idx . '" data-caption="' . e($cap) . '">'
+            . '<img src="' . e($p['thumb']) . '" alt="' . e($alt) . '" loading="lazy" decoding="async" width="' . (int) $p['width'] . '" height="' . (int) $p['height'] . '">'
+            . (loc($p, 'caption') !== '' ? '<span class="gallery-cap">' . e(loc($p, 'caption')) . '</span>' : '')
+            . '</a></li>';
+        $idx++;
+    }
+    echo '</ul>';
+};
+
 require ROOT . '/inc/header.php';
 ?>
 <section class="page-head">
@@ -18,30 +46,36 @@ require ROOT . '/inc/header.php';
   <div class="wrap">
     <?php if (!$photos): ?>
       <p class="empty"><?= e(t('gal.empty')) ?></p>
+    <?php elseif (!$albums): ?>
+      <div data-lightbox><?php $renderList($general); ?></div>
     <?php else: ?>
-      <ul class="gallery" data-lightbox>
-        <?php foreach ($photos as $i => $p): $cap = loc($p, 'caption'); ?>
-          <li>
-            <a href="<?= e($p['file']) ?>" data-index="<?= $i ?>" data-caption="<?= e($cap) ?>">
-              <img src="<?= e($p['thumb']) ?>" alt="<?= e($cap !== '' ? $cap : t('gal.photo', ['n' => $i + 1])) ?>" loading="lazy" decoding="async"
-                   width="<?= (int) $p['width'] ?>" height="<?= (int) $p['height'] ?>">
-              <?php if ($cap !== ''): ?><span class="gallery-cap"><?= e($cap) ?></span><?php endif; ?>
-            </a>
-          </li>
+      <nav class="gal-jump" aria-label="<?= e(t('gal.albums')) ?>">
+        <?php if ($general): ?><a href="#vinoteka"><?= e(t('gal.venue')) ?></a><?php endif; ?>
+        <?php foreach ($albums as $a): ?>
+          <a href="#akce-<?= $a['ev']['id'] ?>"><?= e(loc($a['ev'], 'title')) ?> <small><?= e(fmt_date($a['ev']['date'])) ?></small></a>
         <?php endforeach; ?>
-      </ul>
+      </nav>
+      <div data-lightbox>
+        <?php if ($general): ?>
+          <div class="gal-album" id="vinoteka">
+            <h2 class="h3 gal-album-h"><?= e(t('gal.venue')) ?></h2>
+            <?php $renderList($general); ?>
+          </div>
+        <?php endif; ?>
+        <?php foreach ($albums as $a): ?>
+          <div class="gal-album" id="akce-<?= $a['ev']['id'] ?>">
+            <div class="gal-album-head">
+              <h2 class="h3 gal-album-h"><?= e(loc($a['ev'], 'title')) ?></h2>
+              <span class="muted"><?= e(fmt_date($a['ev']['date'])) ?> · <?= e(t('gal.count', ['n' => count($a['photos'])])) ?></span>
+              <a class="link" href="event?id=<?= $a['ev']['id'] ?>"><?= e(t('gal.event_link')) ?> →</a>
+            </div>
+            <?php $renderList($a['photos']); ?>
+          </div>
+        <?php endforeach; ?>
+      </div>
     <?php endif; ?>
   </div>
 </section>
 
-<dialog class="lightbox" aria-label="<?= e(t('gal.title')) ?>">
-  <figure>
-    <img src="" alt="">
-    <figcaption></figcaption>
-  </figure>
-  <button type="button" class="lb-btn lb-close" aria-label="<?= e(t('gal.close')) ?>">×</button>
-  <button type="button" class="lb-btn lb-prev" aria-label="<?= e(t('gal.prev')) ?>">‹</button>
-  <button type="button" class="lb-btn lb-next" aria-label="<?= e(t('gal.next')) ?>">›</button>
-  <span class="lb-count" aria-live="polite"></span>
-</dialog>
+<?php require ROOT . '/inc/lightbox.php'; ?>
 <?php require ROOT . '/inc/footer.php';

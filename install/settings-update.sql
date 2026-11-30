@@ -55,7 +55,7 @@ SET v = JSON_MERGE_PATCH(
     "phone": "+420 732 746 817",
     "whatsapp": "+420 732 746 817",
     "email": "vinoteka@utrnecky.cz",
-    "map_query": "U Trnečky, Jindřicha Pruchy 76, 686 01 Uherské Hradiště",
+    "map_query": "Jindřicha Pruchy 76, 686 01 Uherské Hradiště",
     "operator_name": "Petr Ondra",
     "operator_address": "Jindřicha Pruchy 76, 686 01 Uherské Hradiště",
     "retention_months": 12,

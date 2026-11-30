@@ -33,7 +33,14 @@ function require_admin(): void
     if (!is_admin()) {
         redirect('index.php');
     }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        $msg = 'Odesílaná data jsou příliš velká (limit serveru ' . ini_size_label('post_max_size') . '). Nahrajte prosím méně fotek najednou.';
+        if (is_ajax()) json_out(['ok' => false, 'error' => $msg], 413);
+        flash('error', $msg);
+        redirect($_SERVER['REQUEST_URI']);
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_valid()) {
+        if (is_ajax()) json_out(['ok' => false, 'error' => 'Platnost formuláře vypršela – obnovte prosím stránku.'], 403);
         flash('error', 'Platnost formuláře vypršela, zkuste to prosím znovu.');
         redirect($_SERVER['REQUEST_URI']);
     }

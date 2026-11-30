@@ -9,7 +9,8 @@ $today = today();
 $closure = closure();
 $todayHours = opening_hours()[(int) date('N')];
 $isOpen = !$closure && $todayHours['open'];
-$mapQ = urlencode(map_query());
+// street address only: with the bar name Google may pin the old Google listing instead of the new place
+$mapQ = urlencode((string) cfg('address') ?: map_query());
 
 require ROOT . '/inc/header.php';
 ?>
@@ -167,7 +168,7 @@ require ROOT . '/inc/header.php';
       <figcaption><?= address_html() ?></figcaption>
     </figure>
     <div class="map">
-      <iframe title="<?= e(t('map.title')) ?>" src="https://maps.google.com/maps?q=<?= e($mapQ) ?>&amp;z=16&amp;output=embed&amp;hl=<?= lang() ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <iframe title="<?= e(t('map.title')) ?>" src="https://maps.google.com/maps?q=<?= e($mapQ) ?>&amp;z=17&amp;output=embed&amp;hl=<?= lang() ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>
     </div>
   </div>

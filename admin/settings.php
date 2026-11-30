@@ -200,7 +200,7 @@ admin_header('Nastavení', 'settings');
     <h2 class="adm-h2">Adresa, kontakt a sociální sítě</h2>
     <div class="field-row">
       <label class="field"><span>Adresa</span><input name="address" value="<?= $v('address', cfg('address')) ?>" placeholder="Ulice č. p., 686 01 Uherské Hradiště"></label>
-      <label class="field"><span>Hledání na Google Maps <small>(prázdné = název + adresa)</small></span><input name="map_query" value="<?= $v('map_query') ?>" placeholder="<?= e(cfg('site_name') . ', ' . cfg('address')) ?>"></label>
+      <label class="field"><span>Hledání na Google Maps <small>(prázdné = adresa)</small></span><input name="map_query" value="<?= $v('map_query') ?>" placeholder="<?= e(cfg('address')) ?>"></label>
     </div>
     <div class="field-row">
       <label class="field"><span>Kontaktní osoba</span><input name="contact_name" value="<?= $v('contact_name', cfg('contact_name')) ?>"></label>

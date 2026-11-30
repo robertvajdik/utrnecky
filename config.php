@@ -15,7 +15,7 @@ return [
     'phone'     => '+420 732 746 817',
     'whatsapp'  => '+420 732 746 817',          // číslo pro WhatsApp (prázdné = nezobrazovat)
     'email'     => 'vinoteka@utrnecky.cz',
-    'map_query' => 'U Trnečky, Jindřicha Pruchy 76, 686 01 Uherské Hradiště',
+    'map_query' => 'Jindřicha Pruchy 76, 686 01 Uherské Hradiště',
 
     // E-mailové notifikace (prázdné = neposílat)
     'notify_email' => 'vinoteka@utrnecky.cz',   // kam chodí nové rezervace a poptávky

@@ -154,7 +154,7 @@ function map_query(): string
         return $q;
     }
     $addr = (string) setting('address', '');
-    return $addr !== '' ? cfg('site_name') . ', ' . $addr : (string) $GLOBALS['config']['map_query'];
+    return $addr !== '' ? $addr : (string) $GLOBALS['config']['map_query'];
 }
 
 /* ---------- reCAPTCHA v3 ---------- */
@@ -410,6 +410,34 @@ function flashes(): array
     $f = $_SESSION['flash'] ?? [];
     unset($_SESSION['flash']);
     return $f;
+}
+
+/** Request sent by our fetch/XHR code (gallery uploader). */
+function is_ajax(): bool
+{
+    return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
+}
+
+function json_out(array $data, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+/** php.ini size ("8M") -> bytes. */
+function ini_bytes(string $key): int
+{
+    $v = trim((string) ini_get($key));
+    $n = (int) $v;
+    return match (strtolower(substr($v, -1))) { 'g' => $n << 30, 'm' => $n << 20, 'k' => $n << 10, default => $n };
+}
+
+function ini_size_label(string $key): string
+{
+    $b = ini_bytes($key);
+    return $b > 0 ? round($b / 1048576, 1) . ' MB' : 'neomezeno';
 }
 
 function redirect(string $url): never
