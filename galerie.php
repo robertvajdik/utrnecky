@@ -50,14 +50,13 @@ if ($sharePhoto) {
 }
 
 $idx = 0; // running index across all lists for the single lightbox
-$renderList = function (array $list, string $class = 'gallery', int $bigFirst = 0) use (&$idx): void {
-    echo '<ul class="' . $class . '">';
-    foreach ($list as $n => $p) {
-        $src = $n < $bigFirst ? $p['file'] : $p['thumb'];
+$renderList = function (array $list) use (&$idx): void {
+    echo '<ul class="gallery">';
+    foreach ($list as $p) {
         $cap = gallery_caption($p);
         $alt = $cap !== '' ? $cap : t('gal.photo', ['n' => $idx + 1]);
-        echo '<li><a href="' . e($p['file']) . '" style="--img:url(\'' . e($p['thumb']) . '\')" data-index="' . $idx . '" data-id="' . (int) $p['id'] . '" data-caption="' . e($cap) . '" data-share="' . e(gallery_share_url((int) $p['id'])) . '">'
-            . '<img src="' . e($src) . '" alt="' . e($alt) . '" loading="lazy" decoding="async" width="' . (int) $p['width'] . '" height="' . (int) $p['height'] . '">'
+        echo '<li><a href="' . e($p['file']) . '" data-index="' . $idx . '" data-id="' . (int) $p['id'] . '" data-caption="' . e($cap) . '" data-share="' . e(gallery_share_url((int) $p['id'])) . '">'
+            . '<img src="' . e($p['thumb']) . '" alt="' . e($alt) . '" loading="lazy" decoding="async" width="' . (int) $p['width'] . '" height="' . (int) $p['height'] . '">'
             . (loc($p, 'caption') !== '' ? '<span class="gallery-cap">' . e(loc($p, 'caption')) . '</span>' : '')
             . '</a></li>';
         $idx++;
@@ -86,9 +85,9 @@ require ROOT . '/inc/header.php';
           <h2 class="h2" id="vinoteka-h"><?= e(t('gal.shop')) ?></h2>
           <p class="gal-pinned-lead"><?= e(t('gal.shop_lead')) ?></p>
         </div>
-        <?= share_button(gallery_album_url('vinoteka'), t('gal.shop') . ' · ' . cfg('site_name'), 'share-light') ?>
+        <?= share_button(gallery_album_url('vinoteka'), t('gal.shop') . ' · ' . cfg('site_name')) ?>
       </div>
-      <div data-lightbox><?php $renderList($shop, 'gallery-mosaic count-' . min($shopN, 5), $shopN <= 4 ? $shopN : 1); ?></div>
+      <div data-lightbox><?php $renderList($shop); ?></div>
     </div>
   </div>
 </section>
