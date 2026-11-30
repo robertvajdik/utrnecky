@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /* Copies all website data from one database to another (used for SQLite -> MySQL). */
 
-const COPY_TABLES = ['meta', 'events', 'reservations', 'inquiries', 'menu_categories', 'menu_items', 'table_bookings', 'gallery', 'admins'];
+const COPY_TABLES = ['meta', 'events', 'reservations', 'inquiries', 'menu_categories', 'menu_items', 'table_bookings', 'gallery', 'admins', 'vouchers'];
 
 function db_columns(PDO $pdo, string $driver, string $table): array
 {

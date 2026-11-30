@@ -262,6 +262,9 @@ function build_sitemap(): string
     $base = site_url() . '/';
     $pages = [['', 'weekly', '1.0'], ['rezervace', 'weekly', '0.9'], ['menu', 'monthly', '0.9'],
               ['events', 'weekly', '0.8'], ['private', 'monthly', '0.7'], ['gdpr', 'yearly', '0.2']];
+    if (voucher_cfg()['enabled']) {
+        $pages[] = ['poukazy', 'monthly', '0.7'];
+    }
     if (q_val('SELECT COUNT(*) FROM gallery')) {
         $pages[] = ['galerie', 'monthly', '0.6'];
     }
@@ -324,8 +327,14 @@ function lang(): string
 
 function t(string $key, array $vars = []): string
 {
+    return t_lang(lang(), $key, $vars);
+}
+
+/** Translation in a given language (e-mails sent from admin in the guest's language). */
+function t_lang(string $l, string $key, array $vars = []): string
+{
     static $dict = [];
-    $l = lang();
+    $l = in_array($l, LANGS, true) ? $l : 'cs';
     $dict[$l] ??= require ROOT . "/inc/lang/$l.php";
     $s = $dict[$l][$key] ?? $key;
     foreach ($vars as $k => $v) {
@@ -556,7 +565,7 @@ function send_mail(string $to, string $subject, string $body, ?string $replyTo =
     return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, implode("\r\n", $headers), '-f' . $from);
 }
 
-const NOTIFY_TYPES = ['table' => 'Rezervace stolu', 'event' => 'Rezervace na akci', 'inquiry' => 'Poptávka soukromé akce'];
+const NOTIFY_TYPES = ['table' => 'Rezervace stolu', 'event' => 'Rezervace na akci', 'inquiry' => 'Poptávka soukromé akce', 'voucher' => 'Objednávka dárkového poukazu'];
 
 /** E-mails of admins who want notifications (admin → Správci); falls back to notify_email in config.php. */
 function admin_emails(): array
@@ -572,7 +581,9 @@ function admin_emails(): array
 function notify_admins(string $type, string $subject, string $body, ?string $replyTo = null, string $adminPath = ''): int
 {
     $types = setting('notify_types');
-    if (is_array($types) && !in_array($type, $types, true)) {
+    // a type added after the settings were last saved stays on until the admin turns it off
+    $known = (array) setting('notify_known', ['table', 'event', 'inquiry']);
+    if (is_array($types) && in_array($type, $known, true) && !in_array($type, $types, true)) {
         return 0;
     }
     if ($adminPath !== '') {

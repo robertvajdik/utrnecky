@@ -29,3 +29,4 @@ require ROOT . '/inc/gdpr.php';
 require ROOT . '/inc/weather.php';
 require ROOT . '/inc/seo.php';
 require ROOT . '/inc/smtp.php';
+require ROOT . '/inc/vouchers.php';

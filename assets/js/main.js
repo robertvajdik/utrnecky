@@ -302,3 +302,32 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   window.addEventListener('scroll', close, { passive: true });
 })();
+
+/* ---------- gift voucher order: live total, preview card, pay-in-shop only with pickup ---------- */
+(function () {
+  'use strict';
+  var out = document.querySelector('[data-voucher-total]');
+  if (!out) return;
+  var form = out.closest('form');
+  var preview = document.querySelector('.vp-amount');
+  var fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Kč'; };
+  function update() {
+    var a = form.querySelector('input[name="amount"]:checked');
+    var q = parseInt(form.elements.qty.value, 10) || 0;
+    var amount = a ? parseInt(a.value, 10) : 0;
+    if (preview && amount) preview.textContent = fmt(amount);
+    out.textContent = amount && q > 0 ? out.getAttribute('data-tpl').replace('{total}', fmt(amount * q)) : '';
+    // an e-mailed voucher must be paid in advance by transfer
+    var shop = form.querySelector('input[name="payment"][value="shop"]');
+    var transfer = form.querySelector('input[name="payment"][value="transfer"]');
+    var email = form.querySelector('input[name="delivery"][value="email"]');
+    if (shop && transfer && email) {
+      shop.disabled = email.checked;
+      shop.closest('.radio').classList.toggle('is-disabled', email.checked);
+      if (email.checked && shop.checked) transfer.checked = true;
+    }
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+})();

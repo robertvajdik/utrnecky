@@ -105,7 +105,7 @@ function db_migrate(PDO $pdo, string $driver): void
     } catch (PDOException $e) {
         $ver = 0;
     }
-    if ($ver >= 8) {
+    if ($ver >= 9) {
         return;
     }
 
@@ -264,6 +264,19 @@ function db_migrate(PDO $pdo, string $driver): void
         // column already exists
     }
     $pdo->prepare("UPDATE meta SET v = '8' WHERE k = 'schema'")->execute();
+
+    // v9: gift vouchers ordered online (dárkové poukazy)
+    $pdo->exec("CREATE TABLE IF NOT EXISTS vouchers (
+        id $pk,
+        amount INT NOT NULL, qty INT NOT NULL DEFAULT 1, codes TEXT NOT NULL, token VARCHAR(40) NOT NULL,
+        delivery VARCHAR(10) NOT NULL DEFAULT 'email', payment VARCHAR(10) NOT NULL DEFAULT 'transfer',
+        name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL, phone VARCHAR(40) NOT NULL DEFAULT '',
+        recipient VARCHAR(120) NOT NULL DEFAULT '', dedication VARCHAR(300) NOT NULL DEFAULT '', note TEXT, redeemed TEXT,
+        status VARCHAR(12) NOT NULL DEFAULT 'new', lang VARCHAR(2) NOT NULL DEFAULT 'cs',
+        valid_until DATE NULL, paid_at DATETIME NULL, sent_at DATETIME NULL,
+        created_at DATETIME NOT NULL
+    )$tail");
+    $pdo->prepare("UPDATE meta SET v = '9' WHERE k = 'schema'")->execute();
 }
 
 /** Ukázková data – v administraci je můžete upravit nebo smazat. */
