@@ -21,8 +21,8 @@ return [
 
     // E-mailové notifikace (prázdné = neposílat)
     'notify_email' => 'vinoteka@utrnecky.cz',   // kam chodí nové rezervace a poptávky
-    // Odesílatel: musí to být schránka, za kterou se přihlašuje SMTP. Odpovědi hostů jdou na mail_reply_to.
-    'mail_from'     => 'utrnecky@basketub.cz',
+    // Odesílatel (posílá se přes PHP mail(), viz smtp níže). Odpovědi hostů jdou na mail_reply_to.
+    'mail_from'     => 'vinoteka@utrnecky.cz',
     'mail_reply_to' => 'vinoteka@utrnecky.cz',
 
     // Odesílání přes SMTP (prázdný host = PHP mail()). Heslo nesdílejte, soubor je chráněn .htaccess.
