@@ -100,7 +100,7 @@ require ROOT . '/inc/header.php';
       <div class="voucher-preview" aria-hidden="true">
         <span class="vp-kicker"><?= e(t('voucher.card_kicker')) ?></span>
         <span class="vp-amount"><?= e(fmt_price((int) ($done['amount'] ?? $old['amount']) ?: $vc['amounts'][0])) ?></span>
-        <span class="vp-for" data-vp-for><?= $old['recipient'] !== '' ? e(t('vprint.for')) . ': ' . e($old['recipient']) : '' ?></span>
+        <span class="vp-for" data-vp-for><?= e($old['recipient']) ?></span>
         <span class="vp-msg" data-vp-msg><?= e($old['dedication']) ?></span>
         <span class="vp-brand"><?= e(cfg('site_name')) ?></span>
       </div>
@@ -151,7 +151,7 @@ require ROOT . '/inc/header.php';
           <?= $err('payment') ?>
         </fieldset>
         <label class="field"><span><?= e(t('voucher.recipient')) ?> <small>(<?= e(t('form.optional')) ?>)</small></span>
-          <input name="recipient" data-for-label="<?= e(t('vprint.for')) ?>" maxlength="120" placeholder="<?= e(t('voucher.recipient_ph')) ?>" value="<?= e($old['recipient']) ?>"></label>
+          <input name="recipient" maxlength="120" placeholder="<?= e(t('voucher.recipient_ph')) ?>" value="<?= e($old['recipient']) ?>"></label>
         <label class="field"><span><?= e(t('voucher.dedication')) ?> <small>(<?= e(t('form.optional')) ?>)</small></span>
           <textarea name="dedication" rows="3" maxlength="300" aria-describedby="ded-hint" placeholder="<?= e(t('voucher.dedication_ph')) ?>"><?= e($old['dedication']) ?></textarea>
           <small class="field-hint" id="ded-hint" data-tpl="<?= e(t('voucher.dedication_hint')) ?>"><?= e(t('voucher.dedication_hint', ['n' => 300 - mb_strlen($old['dedication'])])) ?></small></label>

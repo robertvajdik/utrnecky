@@ -551,7 +551,14 @@ function send_mail(string $to, string $subject, string $body, ?string $replyTo =
     // replies go to the guest (admin notifications) or to the venue mailbox (guest confirmations)
     $replyTo = $replyTo ?: ((string) cfg('mail_reply_to') ?: null);
     if (!empty(cfg('smtp')['host'])) {
-        return smtp_send($to, $subject, $body, $from, (string) cfg('site_name'), $replyTo);
+        if (smtp_send($to, $subject, $body, $from, (string) cfg('site_name'), $replyTo)) {
+            return true;
+        }
+        // SMTP server unreachable from this web server (blocked port / no route): try the hosting's own mail()
+        if (!str_starts_with((string) ($GLOBALS['smtp_error'] ?? ''), 'připojení')) {
+            return false; // login or recipient rejected – mail() would not help
+        }
+        mail_log('zkouším náhradní odeslání přes PHP mail()');
     }
     $headers = [
         'From: ' . mb_encode_mimeheader(cfg('site_name')) . " <$from>",

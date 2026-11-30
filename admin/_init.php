@@ -122,5 +122,5 @@ function admin_header(string $title, string $active = ''): void
 
 function admin_footer(): void
 {
-    echo "</main>\n<script src=\"../assets/js/main.js?v=12\" defer></script>\n</body>\n</html>";
+    echo "</main>\n<script src=\"../assets/js/main.js?v=13\" defer></script>\n</body>\n</html>";
 }

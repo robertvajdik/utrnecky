@@ -54,7 +54,7 @@ $valid = $v['valid_until'] ?: date('Y-m-d', strtotime('+' . voucher_cfg()['month
       <img class="vprint-logo" src="assets/img/logo-480.png" width="480" height="189" alt="<?= e(cfg('site_name')) ?>">
       <p class="vprint-kicker"><?= e(t('vprint.title')) ?></p>
       <p class="vprint-value"><small><?= e(t('vprint.value')) ?></small> <?= e(fmt_price((int) $v['amount'])) ?></p>
-      <?php if ($v['recipient'] !== ''): ?><p class="vprint-for"><?= e(t('vprint.for')) ?>: <strong><?= e($v['recipient']) ?></strong></p><?php endif; ?>
+      <?php if ($v['recipient'] !== ''): ?><p class="vprint-for"><strong><?= e($v['recipient']) ?></strong></p><?php endif; ?>
       <?php if ($v['dedication'] !== ''): ?><p class="vprint-ded"><?= nl2br(e($v['dedication'])) ?></p><?php endif; ?>
       <dl class="vprint-meta">
         <div><dt><?= e(t('vprint.code')) ?></dt><dd class="vprint-code"><?= e($code) ?><?= in_array($code, $used, true) ? ' · ' . e(t('vprint.used')) : '' ?></dd></div>

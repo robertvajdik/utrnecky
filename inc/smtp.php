@@ -12,11 +12,26 @@ function smtp_send(string $to, string $subject, string $body, string $from, stri
     $GLOBALS['smtp_error'] = '';
     $secure = $c['secure'] ?? 'ssl';
     $port = (int) ($c['port'] ?? ($secure === 'ssl' ? 465 : 587));
-    $remote = ($secure === 'ssl' ? 'ssl://' : 'tcp://') . $c['host'] . ':' . $port;
-    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $c['host']]]);
-    $fp = @stream_socket_client($remote, $errno, $errstr, 10, STREAM_CLIENT_CONNECT, $ctx);
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $c['host'], 'SNI_server_name' => $c['host']]]);
+    // IPv4 first: many web servers have no IPv6 route ("No route to host") although the SMTP host has an IPv6 address.
+    // The certificate is still checked against the host name (peer_name).
+    $targets = [];
+    $ip4 = gethostbyname((string) $c['host']);
+    if (filter_var($ip4, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+        $targets[] = $ip4;
+    }
+    $targets[] = $c['host'];
+    $fp = false;
+    $errors = [];
+    foreach (array_unique($targets) as $target) {
+        $fp = @stream_socket_client(($secure === 'ssl' ? 'ssl://' : 'tcp://') . $target . ':' . $port, $errno, $errstr, 10, STREAM_CLIENT_CONNECT, $ctx);
+        if ($fp) {
+            break;
+        }
+        $errors[] = "$target: $errstr";
+    }
     if (!$fp) {
-        return smtp_fail("připojení k {$c['host']}:$port selhalo ($errstr)");
+        return smtp_fail("připojení k {$c['host']}:$port selhalo (" . implode('; ', $errors) . ')');
     }
     stream_set_timeout($fp, 15);
     try {

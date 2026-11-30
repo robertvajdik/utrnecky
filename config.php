@@ -27,9 +27,9 @@ return [
 
     // Odesílání přes SMTP (prázdný host = PHP mail()). Heslo nesdílejte, soubor je chráněn .htaccess.
     'smtp' => [
-        'host'   => 'smtp.cesky-hosting.cz',
-        'port'   => 465,
-        'secure' => 'ssl',                      // 'ssl' (port 465) nebo 'tls' (STARTTLS, port 587)
+        'host'   => '',                         // prázdné = PHP mail(); hosting blokuje odchozí SMTP (465 i 587). Dříve: smtp.cesky-hosting.cz
+        'port'   => 587,
+        'secure' => 'tls',                     // 'ssl' (port 465) nebo 'tls' (STARTTLS, port 587)
         'user'   => 'utrnecky@basketub.cz',
         'pass'   => '30iAZ5Rq71EJ',
     ],

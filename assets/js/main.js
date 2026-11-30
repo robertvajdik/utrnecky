@@ -334,7 +334,7 @@
   function preview() {
     var d = form.elements.dedication, r = form.elements.recipient;
     if (msg && d) msg.textContent = d.value;
-    if (forEl && r) forEl.textContent = r.value.trim() ? r.getAttribute('data-for-label') + ': ' + r.value.trim() : '';
+    if (forEl && r) forEl.textContent = r.value.trim();
     if (hint && d) hint.textContent = hint.getAttribute('data-tpl').replace('{n}', d.maxLength - d.value.length);
   }
   form.addEventListener('input', preview);
