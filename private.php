@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             send_mail($old['email'], t('mail.inquiry.subject'), t('mail.inquiry.body', $vars));
             notify_admins('inquiry', "Nová poptávka: {$vars['type']} – {$old['date']} ({$guests} os.)",
                 "Typ: {$old['type']}\nDatum: {$old['date']}\nPočet osob: $guests\nCatering: " . ($old['catering'] === 'yes' ? 'ANO' : 'ne') . "\nJméno: {$old['name']}\nE-mail: {$old['email']}\nTelefon: {$old['phone']}\n\n{$old['message']}\n",
-                $old['email'], 'inquiries.php');
+                $old['email'], 'inquiries');
             flash('success', t('ok.inquiry'));
             redirect('private');
         }

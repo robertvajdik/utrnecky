@@ -8,7 +8,7 @@ AddDefaultCharset UTF-8
 </FilesMatch>
 RedirectMatch 404 ^/(.*/)?(data|inc)(/|$)
 
-# Adresy bez .php: /rezervace -> rezervace.php (administrace /admin/ zůstává beze změny)
+# Adresy bez .php: /rezervace -> rezervace.php, /admin/akce -> admin/akce.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
@@ -21,6 +21,20 @@ RedirectMatch 404 ^/(.*/)?(data|inc)(/|$)
   RewriteCond %{REQUEST_METHOD} =GET
   RewriteCond %{THE_REQUEST} \s/+([a-z0-9-]+)\.php[\s?]
   RewriteRule ^([a-z0-9-]+)\.php$ /%1 [R=301,L]
+
+  # administrace: staré odkazy /admin/index.php -> /admin/, /admin/stranka.php -> /admin/stranka (301, jen GET)
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?admin/index\.php[\s?]
+  RewriteRule ^admin/index\.php$ /admin/ [R=301,L]
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?admin/([a-z0-9-]+)\.php[\s?]
+  RewriteRule ^admin/([a-z0-9-]+)\.php$ /admin/$1 [R=301,L]
+
+  # /admin/stranka -> admin/stranka.php (interně)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.php -f
+  RewriteRule ^admin/([a-z0-9-]+)$ admin/$1.php [L]
 
   # /stranka -> stranka.php (interně, adresa v prohlížeči zůstává bez .php)
   RewriteCond %{REQUEST_FILENAME} !-f

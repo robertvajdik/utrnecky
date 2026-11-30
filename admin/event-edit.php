@@ -5,7 +5,7 @@ require_admin();
 $id = (int) ($_GET['id'] ?? 0);
 $ev = $id ? q_one('SELECT * FROM events WHERE id = ?', [$id]) : null;
 if ($id && !$ev) {
-    redirect('events.php');
+    redirect('events');
 }
 $ev ??= ['title_cs' => '', 'title_en' => '', 'desc_cs' => '', 'desc_en' => '', 'category' => 'christmas', 'date' => '', 'time_from' => '18:00', 'time_to' => '', 'capacity' => 40, 'price' => '', 'published' => 1];
 $errors = [];
@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('DELETE FROM events WHERE id = ?', [$id]);
         write_sitemap();
         flash('success', 'Akce byla smazána.');
-        redirect('events.php');
+        redirect('events');
     }
     $data = [
         'title_cs' => post('title_cs', 200), 'title_en' => post('title_en', 200),
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         write_sitemap();
         flash('success', 'Akce uložena.');
-        redirect('events.php');
+        redirect('events');
     }
     $ev = $data;
 }
@@ -52,7 +52,7 @@ admin_header($id ? 'Upravit akci' : 'Nová akce', 'events');
 ?>
 <div class="adm-head">
   <h1 class="adm-h1"><?= $id ? 'Upravit akci' : 'Nová akce' ?></h1>
-  <a href="events.php">← Zpět na akce</a>
+  <a href="events">← Zpět na akce</a>
 </div>
 <?php foreach ($errors as $er): ?><div class="alert alert-error"><?= e($er) ?></div><?php endforeach; ?>
 <form method="post" class="card form adm-form">

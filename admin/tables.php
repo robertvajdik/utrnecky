@@ -4,7 +4,7 @@ require_admin();
 
 $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['from'] ?? '') ? $_GET['from'] : today();
 $to = preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['to'] ?? '') ? $_GET['to'] : date('Y-m-d', strtotime("$from +13 days"));
-$self = 'tables.php?from=' . $from . '&to=' . $to;
+$self = 'tables?from=' . $from . '&to=' . $to;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
@@ -45,14 +45,14 @@ admin_header('Rezervace stolů', 'tables');
   <h1 class="adm-h1">Rezervace stolů</h1>
   <div class="actions">
     <a class="btn btn-outline" href="<?= e($self) ?>&amp;export=1">Export CSV</a>
-    <a class="btn btn-outline" href="settings.php#rezervace">Pravidla rezervací</a>
+    <a class="btn btn-outline" href="settings#rezervace">Pravidla rezervací</a>
   </div>
 </div>
 <form method="get" class="card filter-bar">
   <label class="field"><span>Od</span><input type="date" name="from" value="<?= e($from) ?>"></label>
   <label class="field"><span>Do</span><input type="date" name="to" value="<?= e($to) ?>"></label>
   <button class="btn btn-sm">Zobrazit</button>
-  <a href="tables.php" class="link">Dnes + 14 dní</a>
+  <a href="tables" class="link">Dnes + 14 dní</a>
   <span class="muted small">Kapacita podniku: <strong><?= $cfg['capacity'] ?> míst</strong> · online max. <?= $cfg['max_guests'] ?> os. na rezervaci<?= $cfg['enabled'] ? '' : ' · <strong class="txt-err">online rezervace vypnuta</strong>' ?></span>
 </form>
 

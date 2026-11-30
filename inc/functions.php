@@ -458,6 +458,13 @@ function not_found(): never
 
 /* ---------- domain ---------- */
 
+/** Today's beer temperature 6.0–7.0 °C: random, but the same all day (seeded by the date). */
+function beer_temp(): string
+{
+    $t = 6 + (crc32('bernard-' . today()) % 11) / 10;
+    return number_format($t, 1, lang() === 'cs' ? ',' : '.', '');
+}
+
 function today(): string
 {
     return date('Y-m-d');

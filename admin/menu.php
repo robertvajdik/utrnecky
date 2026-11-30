@@ -4,7 +4,7 @@ require_admin();
 
 $kind = 'drinks'; // jediný lístek: vína, pivo, nealko, k vínu
 $label = $kind === 'drinks' ? 'Nápojový lístek' : 'Jídelní lístek';
-$self = "menu.php?kind=$kind";
+$self = "menu?kind=$kind";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
@@ -77,7 +77,7 @@ admin_header($label, $kind);
             <button class="pill-btn <?= $it['active'] ? 'ok' : '' ?>" title="Přepnout"><?= $it['active'] ? 'Ano' : 'Skryto' ?></button></form>
         </td>
         <td class="actions">
-          <a class="btn btn-sm btn-outline" href="menu-item.php?id=<?= (int) $it['id'] ?>">Upravit</a>
+          <a class="btn btn-sm btn-outline" href="menu-item?id=<?= (int) $it['id'] ?>">Upravit</a>
           <form method="post" class="inline" data-confirm="Smazat položku?"><?= csrf_field() ?><input type="hidden" name="action" value="del_item"><input type="hidden" name="id" value="<?= (int) $it['id'] ?>">
             <button class="linkbtn danger">Smazat</button></form>
         </td>
@@ -87,7 +87,7 @@ admin_header($label, $kind);
   </table>
   <?php endif; ?>
   <div class="cat-foot">
-    <a class="btn btn-sm" href="menu-item.php?cat=<?= (int) $c['id'] ?>">+ Přidat položku</a>
+    <a class="btn btn-sm" href="menu-item?cat=<?= (int) $c['id'] ?>">+ Přidat položku</a>
     <form method="post" class="inline" data-confirm="Smazat kategorii „<?= e($c['name_cs']) ?>“ včetně všech položek?">
       <?= csrf_field() ?><input type="hidden" name="action" value="del_cat"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
       <button class="linkbtn danger">Smazat kategorii</button>

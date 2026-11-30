@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('DELETE FROM inquiries WHERE id = ?', [$id]);
         flash('success', 'Poptávka smazána.');
     }
-    redirect('inquiries.php');
+    redirect('inquiries');
 }
 
 $types = ['christmas' => 'Vánoční večírek', 'corporate' => 'Firemní akce', 'birthday' => 'Narozeniny / oslava', 'family' => 'Rodinná oslava', 'other' => 'Jiné'];

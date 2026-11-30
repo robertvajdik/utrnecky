@@ -14,11 +14,11 @@ admin_header('Akce a rezervace', 'events');
 ?>
 <div class="adm-head">
   <h1 class="adm-h1">Akce a rezervace</h1>
-  <a class="btn" href="event-edit.php">+ Nová akce</a>
+  <a class="btn" href="event-edit">+ Nová akce</a>
 </div>
 <nav class="seg">
-  <a href="events.php"<?= $show === 'upcoming' ? ' aria-current="page"' : '' ?>>Nadcházející</a>
-  <a href="events.php?show=past"<?= $show === 'past' ? ' aria-current="page"' : '' ?>>Proběhlé</a>
+  <a href="events"<?= $show === 'upcoming' ? ' aria-current="page"' : '' ?>>Nadcházející</a>
+  <a href="events?show=past"<?= $show === 'past' ? ' aria-current="page"' : '' ?>>Proběhlé</a>
 </nav>
 <div class="card">
 <?php if (!$events): ?>
@@ -37,8 +37,8 @@ admin_header('Akce a rezervace', 'events');
         </td>
         <td><?= $ev['published'] ? '<span class="pill ok">Zveřejněno</span>' : '<span class="pill">Skryto</span>' ?></td>
         <td class="actions">
-          <a class="btn btn-sm" href="reservations.php?event=<?= (int) $ev['id'] ?>">Rezervace<?php if ($ev['new_count']): ?> <span class="badge"><?= (int) $ev['new_count'] ?></span><?php endif; ?></a>
-          <a class="btn btn-sm btn-outline" href="event-edit.php?id=<?= (int) $ev['id'] ?>">Upravit</a>
+          <a class="btn btn-sm" href="reservations?event=<?= (int) $ev['id'] ?>">Rezervace<?php if ($ev['new_count']): ?> <span class="badge"><?= (int) $ev['new_count'] ?></span><?php endif; ?></a>
+          <a class="btn btn-sm btn-outline" href="event-edit?id=<?= (int) $ev['id'] ?>">Upravit</a>
         </td>
       </tr>
     <?php endforeach; ?>

@@ -19,6 +19,7 @@ return [
     'today.title'  => 'Dnes',
     'today.open'   => 'Dnes máme otevřeno {from} – {to}. Těšíme se na vás!',
     'today.offer'  => 'Vína, čepovaný Bernard a něco malého k zakousnutí.',
+    'today.beer'   => 'Vaše pivo má dnes {t}',
     'today.closed' => 'Dnes máme zavřeno.',
 
     'events.title'      => 'Nadcházející akce',

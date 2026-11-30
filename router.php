@@ -12,6 +12,17 @@ if (preg_match('~^/(data|inc)(/|$)|^/(config|router)\.php$|\.sqlite~', $path)) {
     http_response_code(404);
     return true;
 }
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^/admin/(index|[a-z0-9-]+)\.php$~', $path, $m)) {
+    header('Location: /admin/' . ($m[1] === 'index' ? '' : $m[1]) . $qs, true, 301);
+    return true;
+}
+if (preg_match('~^/admin/([a-z0-9-]+)$~', $path, $m) && is_file(__DIR__ . "/admin/{$m[1]}.php")) {
+    $_SERVER['SCRIPT_NAME'] = "/admin/{$m[1]}.php";
+    $_SERVER['SCRIPT_FILENAME'] = __DIR__ . "/admin/{$m[1]}.php";
+    chdir(__DIR__ . '/admin');
+    require __DIR__ . "/admin/{$m[1]}.php";
+    return true;
+}
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^/(index|[a-z0-9-]+)\.php$~', $path, $m)) {
     header('Location: /' . ($m[1] === 'index' ? '' : $m[1]) . $qs, true, 301);
     return true;

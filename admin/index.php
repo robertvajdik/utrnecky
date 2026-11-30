@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_admin()) {
                                        'notify' => 1, 'created_at' => date('Y-m-d H:i:s')]);
             login_admin($id);
             flash('success', 'Účet vytvořen. Vítejte v administraci. Další správce přidáte v sekci Správci.');
-            redirect('index.php');
+            redirect('./');
         }
     } else {
         $fails = login_fail_count($ip);
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !is_admin()) {
             }
             login_fail_set($ip, null);
             login_admin((int) $acc['id']);
-            redirect('index.php');
+            redirect('./');
         }
         login_fail_set($ip, $fails + 1);
         $error = 'Nesprávný e-mail nebo heslo.';
@@ -111,11 +111,11 @@ admin_header('Přehled', 'dashboard');
 ?>
 <h1 class="adm-h1">Přehled</h1>
 <div class="stat-grid">
-  <a class="stat" href="tables.php"><span class="stat-n"><?= (int) q_val("SELECT COALESCE(SUM(guests), 0) FROM table_bookings WHERE date = ? AND status <> 'cancelled'", [today()]) ?></span><span>hostů dnes (rezervace stolů)</span></a>
-  <a class="stat" href="events.php"><span class="stat-n"><?= count(upcoming_events()) ?></span><span>nadcházejících akcí</span></a>
-  <a class="stat" href="events.php"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM reservations WHERE status = 'new'") ?></span><span>nových rezervací</span></a>
-  <a class="stat" href="inquiries.php"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM inquiries WHERE status = 'new'") ?></span><span>nových poptávek</span></a>
-  <a class="stat" href="menu.php"><span class="stat-n"><?= (int) q_val('SELECT COUNT(*) FROM menu_items WHERE active = 1') ?></span><span>položek na lístku</span></a>
+  <a class="stat" href="tables"><span class="stat-n"><?= (int) q_val("SELECT COALESCE(SUM(guests), 0) FROM table_bookings WHERE date = ? AND status <> 'cancelled'", [today()]) ?></span><span>hostů dnes (rezervace stolů)</span></a>
+  <a class="stat" href="events"><span class="stat-n"><?= count(upcoming_events()) ?></span><span>nadcházejících akcí</span></a>
+  <a class="stat" href="events"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM reservations WHERE status = 'new'") ?></span><span>nových rezervací</span></a>
+  <a class="stat" href="inquiries"><span class="stat-n"><?= (int) q_val("SELECT COUNT(*) FROM inquiries WHERE status = 'new'") ?></span><span>nových poptávek</span></a>
+  <a class="stat" href="menu"><span class="stat-n"><?= (int) q_val('SELECT COUNT(*) FROM menu_items WHERE active = 1') ?></span><span>položek na lístku</span></a>
 </div>
 
 <div class="adm-cols">
@@ -124,7 +124,7 @@ admin_header('Přehled', 'dashboard');
     <?php if (!$newRes): ?><p class="muted">Žádné nové rezervace.</p><?php else: ?>
     <table class="tbl"><tbody>
       <?php foreach ($newRes as $r): ?>
-        <tr><td><a href="reservations.php?event=<?= (int) $r['event_id'] ?>"><?= e($r['name']) ?></a><br><small class="muted"><?= e($r['title_cs']) ?> · <?= cz_date($r['event_date']) ?></small></td><td class="num"><?= (int) $r['guests'] ?> os.</td></tr>
+        <tr><td><a href="reservations?event=<?= (int) $r['event_id'] ?>"><?= e($r['name']) ?></a><br><small class="muted"><?= e($r['title_cs']) ?> · <?= cz_date($r['event_date']) ?></small></td><td class="num"><?= (int) $r['guests'] ?> os.</td></tr>
       <?php endforeach; ?>
     </tbody></table><?php endif; ?>
   </section>
@@ -133,7 +133,7 @@ admin_header('Přehled', 'dashboard');
     <?php if (!$newInq): ?><p class="muted">Žádné nové poptávky.</p><?php else: ?>
     <table class="tbl"><tbody>
       <?php foreach ($newInq as $r): ?>
-        <tr><td><a href="inquiries.php#q<?= (int) $r['id'] ?>"><?= e($r['name']) ?></a><br><small class="muted"><?= e(['christmas' => 'Vánoční večírek', 'corporate' => 'Firemní akce', 'birthday' => 'Narozeniny', 'family' => 'Rodinná oslava', 'other' => 'Jiné'][$r['type']] ?? $r['type']) ?> · <?= cz_date($r['date']) ?></small></td><td class="num"><?= (int) $r['guests'] ?> os.</td></tr>
+        <tr><td><a href="inquiries#q<?= (int) $r['id'] ?>"><?= e($r['name']) ?></a><br><small class="muted"><?= e(['christmas' => 'Vánoční večírek', 'corporate' => 'Firemní akce', 'birthday' => 'Narozeniny', 'family' => 'Rodinná oslava', 'other' => 'Jiné'][$r['type']] ?? $r['type']) ?> · <?= cz_date($r['date']) ?></small></td><td class="num"><?= (int) $r['guests'] ?> os.</td></tr>
       <?php endforeach; ?>
     </tbody></table><?php endif; ?>
   </section>

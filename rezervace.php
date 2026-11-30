@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $cfg['enabled']) {
             send_mail($old['email'], t('tb.mail_subject', $vars), t('tb.mail_body', $vars));
             notify_admins('table', "Nová rezervace stolu: {$old['date']} {$old['time']}–$end, $guests os.",
                 "Datum: {$old['date']}\nČas: {$old['time']} – $end\nPočet osob: $guests\nJméno: {$old['name']}\nE-mail: {$old['email']}\nTelefon: {$old['phone']}\nPoznámka: {$old['note']}\n",
-                $old['email'], 'tables.php?from=' . $old['date']);
+                $old['email'], 'tables?from=' . $old['date']);
             flash('success', t('tb.ok', $vars + ['name' => $old['name']]));
             redirect('rezervace');
         }

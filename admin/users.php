@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db_insert('admins', ['name' => $name, 'email' => $email, 'password' => password_hash($pw, PASSWORD_DEFAULT),
                                  'notify' => empty($_POST['notify']) ? 0 : 1, 'created_at' => date('Y-m-d H:i:s')]);
             flash('success', "Správce $name přidán. Pošlete mu přihlašovací e-mail a heslo.");
-            redirect('users.php');
+            redirect('users');
         }
     } elseif ($action === 'save') {
         $name = post('name', 120);
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             q('UPDATE admins SET name = ?, email = ?, notify = ? WHERE id = ?', [$name, $email, empty($_POST['notify']) ? 0 : 1, $id]);
             flash('success', 'Uloženo.');
-            redirect('users.php');
+            redirect('users');
         }
     } elseif ($action === 'password') {
         $pw = (string) ($_POST['password'] ?? '');
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             q('UPDATE admins SET password = ? WHERE id = ?', [password_hash($pw, PASSWORD_DEFAULT), $id]);
             flash('success', $id === (int) $me['id'] ? 'Vaše heslo bylo změněno.' : 'Heslo správce bylo změněno.');
-            redirect('users.php');
+            redirect('users');
         }
     } elseif ($action === 'delete') {
         if ($id === (int) $me['id']) {
@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q('DELETE FROM admins WHERE id = ?', [$id]);
             flash('success', 'Správce smazán – už se nepřihlásí.');
         }
-        redirect('users.php');
+        redirect('users');
     }
 }
 
@@ -64,7 +64,7 @@ $admins = q_all('SELECT id, name, email, notify, last_login, created_at FROM adm
 admin_header('Správci', 'users');
 ?>
 <h1 class="adm-h1">Správci</h1>
-<p class="muted">Každý správce se přihlašuje svým e-mailem a heslem a má přístup do celé administrace. Kdo má zapnuté notifikace, dostane e-mail o každé nové rezervaci a poptávce (které druhy, nastavíte v <a href="settings.php#notifikace">Nastavení</a>).</p>
+<p class="muted">Každý správce se přihlašuje svým e-mailem a heslem a má přístup do celé administrace. Kdo má zapnuté notifikace, dostane e-mail o každé nové rezervaci a poptávce (které druhy, nastavíte v <a href="settings#notifikace">Nastavení</a>).</p>
 <?php foreach ($errors as $er): ?><div class="alert alert-error"><?= e($er) ?></div><?php endforeach; ?>
 
 <div class="user-list">

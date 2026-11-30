@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg .= ' Sitemap a robots.txt aktualizovány.';
     }
     flash('success', $msg);
-    redirect('seo.php');
+    redirect('seo');
 }
 
 $s = settings();

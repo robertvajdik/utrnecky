@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $open) {
             send_mail($old['email'], t('mail.booking.subject', $vars), t('mail.booking.body', $vars));
             notify_admins('event', "Nová rezervace na akci: {$ev['title_cs']} ({$guests} os.)",
                 "Akce: {$ev['title_cs']} – {$ev['date']}\nJméno: {$old['name']}\nE-mail: {$old['email']}\nTelefon: {$old['phone']}\nPočet osob: $guests\nPoznámka: {$old['note']}\n",
-                $old['email'], "reservations.php?event=$id");
+                $old['email'], "reservations?event=$id");
             flash('success', t('ok.booking', ['name' => $old['name'], 'guests' => $guests]));
             redirect("event?id=$id");
         }

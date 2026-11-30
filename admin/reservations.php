@@ -5,7 +5,7 @@ require_admin();
 $eid = (int) ($_GET['event'] ?? 0);
 $ev = q_one('SELECT * FROM events WHERE id = ?', [$eid]);
 if (!$ev) {
-    redirect('events.php');
+    redirect('events');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         q('DELETE FROM reservations WHERE id = ? AND event_id = ?', [$rid, $eid]);
         flash('success', 'Rezervace smazána.');
     }
-    redirect("reservations.php?event=$eid");
+    redirect("reservations?event=$eid");
 }
 
 $rows = q_all('SELECT * FROM reservations WHERE event_id = ? ORDER BY created_at', [$eid]);
@@ -40,13 +40,13 @@ admin_header('Rezervace – ' . $ev['title_cs'], 'events');
 ?>
 <div class="adm-head">
   <div>
-    <a href="events.php">← Akce</a>
+    <a href="events">← Akce</a>
     <h1 class="adm-h1"><?= e($ev['title_cs']) ?></h1>
     <p class="muted"><?= cz_date($ev['date']) ?> · <?= e(fmt_time_range($ev)) ?> · obsazeno <strong><?= $booked ?> / <?= (int) $ev['capacity'] ?></strong> míst</p>
   </div>
   <div class="actions">
-    <a class="btn btn-outline" href="reservations.php?event=<?= $eid ?>&amp;export=1">Export CSV</a>
-    <a class="btn btn-outline" href="event-edit.php?id=<?= $eid ?>">Upravit akci</a>
+    <a class="btn btn-outline" href="reservations?event=<?= $eid ?>&amp;export=1">Export CSV</a>
+    <a class="btn btn-outline" href="event-edit?id=<?= $eid ?>">Upravit akci</a>
   </div>
 </div>
 <div class="card">

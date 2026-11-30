@@ -5,12 +5,12 @@ require_admin();
 $id = (int) ($_GET['id'] ?? 0);
 $it = $id ? q_one('SELECT * FROM menu_items WHERE id = ?', [$id]) : null;
 if ($id && !$it) {
-    redirect('index.php');
+    redirect('./');
 }
 $catId = $it ? (int) $it['category_id'] : (int) ($_GET['cat'] ?? 0);
 $cat = q_one('SELECT * FROM menu_categories WHERE id = ?', [$catId]);
 if (!$cat) {
-    redirect('menu.php');
+    redirect('menu');
 }
 $kind = $cat['kind'];
 $cats = q_all('SELECT * FROM menu_categories WHERE kind = ? ORDER BY sort, id', [$kind]);
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $id ? db_update('menu_items', $id, $data) : db_insert('menu_items', $data);
         flash('success', 'Položka uložena.');
-        redirect("menu.php?kind=$kind#");
+        redirect("menu?kind=$kind#");
     }
     $it = $data;
 }
@@ -46,7 +46,7 @@ admin_header($id ? 'Upravit položku' : 'Nová položka', $kind);
 ?>
 <div class="adm-head">
   <h1 class="adm-h1"><?= $id ? 'Upravit položku' : 'Nová položka' ?></h1>
-  <a href="menu.php?kind=<?= $kind ?>">← <?= $kind === 'drinks' ? 'Nápojový lístek' : 'Jídelní lístek' ?></a>
+  <a href="menu?kind=<?= $kind ?>">← <?= $kind === 'drinks' ? 'Nápojový lístek' : 'Jídelní lístek' ?></a>
 </div>
 <?php foreach ($errors as $er): ?><div class="alert alert-error"><?= e($er) ?></div><?php endforeach; ?>
 <form method="post" class="card form adm-form">

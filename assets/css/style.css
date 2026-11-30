@@ -200,6 +200,9 @@ p { margin: 0 0 1em; }
 .hours-dark + .hours-note { color: var(--blue-200); }
 .info-card .link { color: var(--blue-200); }
 .today-status { font-size: 1.05rem; color: #fff; }
+.today-beer { display: flex; align-items: center; gap: .55rem; color: var(--blue-100); }
+.today-beer svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--blue-300); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.today-beer strong { color: #fff; font-variant-numeric: lining-nums tabular-nums; }
 .today-links { display: flex; flex-wrap: wrap; gap: 1.2rem; margin: .8rem 0 0; }
 .pay-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
 .pay-list li { display: flex; align-items: center; gap: .7rem; }

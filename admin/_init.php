@@ -31,7 +31,7 @@ function login_admin(int $id): void
 function require_admin(): void
 {
     if (!is_admin()) {
-        redirect('index.php');
+        redirect('./');
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         $msg = 'Odesílaná data jsou příliš velká (limit serveru ' . ini_size_label('post_max_size') . '). Nahrajte prosím méně fotek najednou.';
@@ -62,16 +62,16 @@ function admin_header(string $title, string $active = ''): void
     $newRes = is_admin() ? (int) q_val("SELECT COUNT(*) FROM reservations WHERE status = 'new'") : 0;
     $newTab = is_admin() ? (int) q_val("SELECT COUNT(*) FROM table_bookings WHERE status = 'new' AND date >= ?", [today()]) : 0;
     $nav = [
-        'dashboard' => ['index.php', 'Přehled', 0],
-        'tables'    => ['tables.php', 'Rezervace stolů', $newTab],
-        'events'    => ['events.php', 'Akce a rezervace', $newRes],
-        'inquiries' => ['inquiries.php', 'Poptávky', $newInq],
-        'drinks'    => ['menu.php', 'Nápojový lístek', 0],
-        'gallery'   => ['gallery.php', 'Fotogalerie', 0],
-        'users'     => ['users.php', 'Správci', 0],
-        'seo'       => ['seo.php', 'SEO', 0],
-        'gdpr'      => ['gdpr.php', 'GDPR', 0],
-        'settings'  => ['settings.php', 'Nastavení', closure() ? '!' : 0],
+        'dashboard' => ['./', 'Přehled', 0],
+        'tables'    => ['tables', 'Rezervace stolů', $newTab],
+        'events'    => ['events', 'Akce a rezervace', $newRes],
+        'inquiries' => ['inquiries', 'Poptávky', $newInq],
+        'drinks'    => ['menu', 'Nápojový lístek', 0],
+        'gallery'   => ['gallery', 'Fotogalerie', 0],
+        'users'     => ['users', 'Správci', 0],
+        'seo'       => ['seo', 'SEO', 0],
+        'gdpr'      => ['gdpr', 'GDPR', 0],
+        'settings'  => ['settings', 'Nastavení', closure() ? '!' : 0],
     ];
     ?>
 <!doctype html>
@@ -96,7 +96,7 @@ function admin_header(string $title, string $active = ''): void
 </div>
 <aside class="adm-side nav" id="site-nav">
   <button class="nav-close" type="button" aria-label="Zavřít menu">×</button>
-  <a class="adm-brand" href="index.php"><span class="brand-script">U Trnečky</span><span class="brand-sub">Administrace</span></a>
+  <a class="adm-brand" href="./"><span class="brand-script">U Trnečky</span><span class="brand-sub">Administrace</span></a>
   <nav class="adm-nav">
     <?php foreach ($nav as $k => [$href, $label, $badge]): ?>
       <a href="<?= e($href) ?>"<?= $active === $k ? ' aria-current="page"' : '' ?>><?= e($label) ?><?php if ($badge): ?><span class="badge"><?= $badge ?></span><?php endif; ?></a>
@@ -105,7 +105,7 @@ function admin_header(string $title, string $active = ''): void
   <div class="adm-side-foot">
     <span class="adm-me">Přihlášen: <strong><?= e(current_admin()['name']) ?></strong></span>
     <a href="../" target="_blank" rel="noopener">Zobrazit web ↗</a>
-    <form method="post" action="logout.php"><?= csrf_field() ?><button class="linkbtn" type="submit">Odhlásit</button></form>
+    <form method="post" action="logout"><?= csrf_field() ?><button class="linkbtn" type="submit">Odhlásit</button></form>
   </div>
 </aside>
 <div class="nav-overlay" hidden></div>

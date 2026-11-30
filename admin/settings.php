@@ -18,14 +18,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "Dobrý den,\n\ntoto je testovací e-mail z administrace webu " . site_url() . ".\nPokud ho čtete, odesílání e-mailů funguje.\n");
         $ok ? flash('success', "Testovací e-mail odeslán na {$me['email']}. Zkontrolujte schránku (i spam).")
             : flash('error', 'E-mail se nepodařilo odeslat' . (!empty($GLOBALS['smtp_error']) ? ' – SMTP: ' . $GLOBALS['smtp_error'] : '. Zkontrolujte mail_from a smtp v config.php.'));
-        redirect('settings.php#notifikace');
+        redirect('settings#notifikace');
     }
 
     if ($action === 'sitemap') {
         write_sitemap()
             ? flash('success', 'Soubor sitemap.xml (a robots.txt) byl vygenerován.')
             : flash('error', 'Sitemap se nepodařilo zapsat – kořenová složka webu není zapisovatelná.');
-        redirect('settings.php#seo');
+        redirect('settings#seo');
     }
 
     $dayNames = [1 => 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota', 'Neděle'];
@@ -138,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg .= ' Sitemap aktualizována.';
         }
         flash('success', $msg);
-        redirect('settings.php');
+        redirect('settings');
     }
     $s = array_merge(settings(), $new);
 } else {
@@ -270,7 +270,7 @@ admin_header('Nastavení', 'settings');
       <?php endforeach; ?>
     </fieldset>
     <p class="small">Příjemci: <?= $rcp ? '<strong>' . e(implode(', ', $rcp)) . '</strong>' : '<span class="txt-err">nikdo – zapněte notifikace u některého správce</span>' ?>
-      · <a href="users.php">upravit v sekci Správci</a></p>
+      · <a href="users">upravit v sekci Správci</a></p>
     <p class="muted small">Odesílatel: <code><?= e((string) cfg('mail_from') ?: 'nenastaven (mail_from v config.php)') ?></code>
       <?= !empty(cfg('smtp')['host']) ? '· přes SMTP <code>' . e(cfg('smtp')['host']) . '</code>' : '· přes PHP mail()' ?>
       · odpovědi na <code><?= e((string) cfg('mail_reply_to')) ?></code>. Hosté zároveň dostávají potvrzení o přijetí rezervace.</p>
@@ -309,7 +309,7 @@ admin_header('Nastavení', 'settings');
       <label class="field"><span>Sídlo provozovatele</span><input name="operator_address" value="<?= $v('operator_address', $op['address']) ?>"></label>
     </div>
     <label class="field"><span>Mazat rezervace a poptávky starší než (měsíců)</span><input type="number" name="retention_months" min="1" max="120" value="<?= gdpr_retention_months() ?>" style="max-width:140px"></label>
-    <p class="muted small">Údaje se zobrazují na stránce <a href="../gdpr" target="_blank" rel="noopener">Ochrana osobních údajů</a>. Staré záznamy se mažou automaticky jednou denně. Žádost hosta o přehled či smazání údajů vyřídíte v sekci <a href="gdpr.php">GDPR</a>.</p>
+    <p class="muted small">Údaje se zobrazují na stránce <a href="../gdpr" target="_blank" rel="noopener">Ochrana osobních údajů</a>. Staré záznamy se mažou automaticky jednou denně. Žádost hosta o přehled či smazání údajů vyřídíte v sekci <a href="gdpr">GDPR</a>.</p>
   </section>
 
   <section class="card" id="soukrome">

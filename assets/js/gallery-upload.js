@@ -152,25 +152,76 @@
     busy = true;
     summary.hidden = true;
     refresh();
-    var workers = [];
-    for (var i = 0; i < PARALLEL; i++) workers.push(worker(todo));
-    Promise.all(workers).then(function () {
+    ensureEvent().then(function () {
+      var workers = [];
+      for (var i = 0; i < PARALLEL; i++) workers.push(worker(todo));
+      return Promise.all(workers);
+    }).then(function () {
       busy = false;
       var done = queue.filter(function (q) { return q.state === 'done'; }).length;
       var failed = queue.filter(function (q) { return q.state === 'error'; }).length;
-      if (!failed) { location.reload(); return; }
-      summary.hidden = false;
-      summary.innerHTML = '';
-      summary.appendChild(document.createTextNode('Nahráno ' + done + ', nepovedlo se ' + failed + '. '));
-      if (done) {
-        var a = document.createElement('a');
-        a.href = location.pathname;
-        a.textContent = 'Zobrazit nahrané fotky';
-        summary.appendChild(a);
-      }
+      var target = location.pathname + (evSelect && evSelect.value ? '?event=' + evSelect.value : location.search);
+      if (!failed) { location.href = target; return; }
+      showSummary('Nahráno ' + done + ', nepovedlo se ' + failed + '. ', done ? target : null);
+      refresh();
+    }, function (msg) {
+      busy = false;
+      showSummary(msg, null);
       refresh();
     });
   });
+
+  function showSummary(text, link) {
+    summary.hidden = false;
+    summary.innerHTML = '';
+    summary.appendChild(document.createTextNode(text));
+    if (link) {
+      var a = document.createElement('a');
+      a.href = link;
+      a.textContent = 'Zobrazit nahrané fotky';
+      summary.appendChild(a);
+    }
+  }
+
+  /* "+ Nová akce": show the name/date fields; on upload create the event once, then use its id */
+  var evSelect = document.getElementById('up-event');
+  var newBox = document.getElementById('new-event');
+  function toggleNew() {
+    if (!evSelect || !newBox) return;
+    var on = evSelect.value === 'new';
+    newBox.hidden = !on;
+    if (on) form.elements.new_title_cs.focus();
+  }
+  if (evSelect) { evSelect.addEventListener('change', toggleNew); newBox.hidden = evSelect.value !== 'new'; }
+
+  function ensureEvent() {
+    if (!evSelect || evSelect.value !== 'new') return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var fd = new FormData();
+      fd.append('csrf', form.elements.csrf.value);
+      fd.append('action', 'create_event');
+      fd.append('new_title_cs', form.elements.new_title_cs.value);
+      fd.append('new_title_en', form.elements.new_title_en.value);
+      fd.append('new_date', form.elements.new_date.value);
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', form.getAttribute('action') || location.pathname);
+      xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+      xhr.onload = function () {
+        var res = null;
+        try { res = JSON.parse(xhr.responseText); } catch (e) { /* not JSON */ }
+        if (!res || !res.ok) { reject((res && res.error) || 'Akci se nepodařilo vytvořit (' + xhr.status + ').'); return; }
+        var opt = document.createElement('option');
+        opt.value = String(res.id);
+        opt.textContent = res.label;
+        evSelect.insertBefore(opt, evSelect.options[1] || null);
+        evSelect.value = opt.value;
+        newBox.hidden = true;
+        resolve();
+      };
+      xhr.onerror = function () { reject('Chyba připojení – zkuste to znovu.'); };
+      xhr.send(fd);
+    });
+  }
 
   input.addEventListener('change', function () { addFiles(input.files); });
 

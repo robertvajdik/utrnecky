@@ -19,6 +19,7 @@ return [
     'today.title'  => 'Today',
     'today.open'   => 'We are open today {from} – {to}. See you soon!',
     'today.offer'  => 'Wines, Bernard on tap and a little something to nibble on.',
+    'today.beer'   => 'Your beer today is {t}',
     'today.closed' => 'We are closed today.',
 
     'events.title'      => 'Upcoming events',

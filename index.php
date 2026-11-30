@@ -9,8 +9,10 @@ $today = today();
 $closure = closure();
 $todayHours = opening_hours()[(int) date('N')];
 $isOpen = !$closure && $todayHours['open'];
-// street address only: with the bar name Google may pin the old Google listing instead of the new place
-$mapQ = urlencode((string) cfg('address') ?: map_query());
+// exact coordinates from config (pin is always right); fallback: street address only –
+// with the bar name Google may pin the old listing instead of the new place
+$geo = $GLOBALS['config']['geo'] ?? null;
+$mapQ = $geo ? $geo['lat'] . ',' . $geo['lng'] : urlencode((string) cfg('address') ?: map_query());
 
 require ROOT . '/inc/header.php';
 ?>
@@ -46,6 +48,9 @@ require ROOT . '/inc/header.php';
         <p class="today-status"><?= e(t('today.open', ['from' => $todayHours['from'], 'to' => $todayHours['to']])) ?></p>
       <?php else: ?>
         <p class="today-status"><?= e(t('today.closed')) ?></p>
+      <?php endif; ?>
+      <?php if ($isOpen): ?>
+        <p class="today-beer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M5 7a2.5 2.5 0 0 1 2.5-3 3 3 0 0 1 5 0A2.5 2.5 0 0 1 15 7"/></svg><span><?= t('today.beer', ['t' => '<strong>' . e(beer_temp()) . '&nbsp;°C</strong>']) ?></span></p>
       <?php endif; ?>
       <p><?= e(t('today.offer')) ?></p>
       <p class="today-links">

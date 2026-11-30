@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $valid) {
     if (($_POST['action'] ?? '') === 'erase') {
         $n = gdpr_erase($email);
         flash('success', "Smazáno záznamů: $n (e-mail $email).");
-        redirect('gdpr.php');
+        redirect('gdpr');
     }
     if (($_POST['action'] ?? '') === 'export') {
         header('Content-Type: application/json; charset=utf-8');
@@ -28,7 +28,7 @@ admin_header('GDPR', 'gdpr');
 ?>
 <h1 class="adm-h1">GDPR – osobní údaje hostů</h1>
 <p class="muted">Když vás host požádá o přehled nebo smazání svých údajů, vyhledejte jeho e-mail. Údaje můžete stáhnout (export pro hosta) nebo trvale smazat.
-  Staré rezervace a poptávky se navíc mažou automaticky po <strong><?= gdpr_retention_months() ?> měsících</strong> (nastavíte v <a href="settings.php#gdpr">Nastavení</a>).</p>
+  Staré rezervace a poptávky se navíc mažou automaticky po <strong><?= gdpr_retention_months() ?> měsících</strong> (nastavíte v <a href="settings#gdpr">Nastavení</a>).</p>
 
 <form method="post" class="card filter-bar">
   <?= csrf_field() ?><input type="hidden" name="action" value="search">

@@ -5,7 +5,7 @@ require_admin();
 /** ?event= filter: '' = all, 'none' = without event, number = one event */
 $filterRaw = (string) ($_GET['event'] ?? '');
 $filter = $filterRaw === 'none' ? 0 : ((int) $filterRaw ?: null);
-$self = 'gallery.php' . ($filter !== null ? '?event=' . ($filter ?: 'none') : '');
+$self = 'gallery' . ($filter !== null ? '?event=' . ($filter ?: 'none') : '');
 
 /** Posted event_id -> existing event id or null. */
 $postedEvent = function (): ?int {
@@ -13,9 +13,53 @@ $postedEvent = function (): ?int {
     return $ev && q_val('SELECT COUNT(*) FROM events WHERE id = ?', [$ev]) ? $ev : null;
 };
 
+/**
+ * "+ Nová akce": create a (past) event from the typed name + date, or reuse the one with the same
+ * name and date (so several upload requests don't create duplicates). Returns the id or an error.
+ */
+$newEvent = function () {
+    $title = post('new_title_cs', 200);
+    $date = post('new_date', 10);
+    if ($title === '') {
+        return 'Zadejte prosím název akce.';
+    }
+    $d = DateTime::createFromFormat('!Y-m-d', $date);
+    if (!$d || $d->format('Y-m-d') !== $date) {
+        return 'Zadejte prosím datum akce.';
+    }
+    if ($date > today()) {
+        return 'Fotky lze přidat jen k akci, která už proběhla. Plánovanou akci založte v sekci Akce.';
+    }
+    $id = (int) q_val('SELECT id FROM events WHERE title_cs = ? AND date = ?', [$title, $date]);
+    if (!$id) {
+        // capacity 0 = no online booking; the event only serves as a photo album (editable in Akce)
+        $id = db_insert('events', [
+            'title_cs' => $title, 'title_en' => post('new_title_en', 200), 'desc_cs' => '', 'desc_en' => '',
+            'category' => 'other', 'date' => $date, 'time_from' => '', 'time_to' => '',
+            'capacity' => 0, 'price' => '', 'published' => 1, 'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        write_sitemap();
+    }
+    return $id;
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     $id = (int) ($_POST['id'] ?? 0);
+
+    if ($action === 'create_event' || ($_POST['event_id'] ?? '') === 'new') {
+        $res = $newEvent();
+        if (!is_int($res)) {
+            if (is_ajax()) json_out(['ok' => false, 'error' => $res]);
+            flash('error', $res);
+            redirect($self);
+        }
+        if ($action === 'create_event') {
+            json_out(['ok' => true, 'id' => $res, 'label' => fmt_date(post('new_date', 10)) . ' – ' . post('new_title_cs', 200)]);
+        }
+        $_POST['event_id'] = (string) $res;
+        $self = 'gallery?event=' . $res;
+    }
 
     if ($action === 'upload') {
         $files = $_FILES['photos'] ?? null;
@@ -102,7 +146,15 @@ admin_header('Fotogalerie', 'gallery');
     <span><strong>Vyberte fotky</strong> nebo je sem přetáhněte<br><small class="muted">JPG, PNG nebo WebP · libovolný počet · velké fotky z mobilu se před odesláním samy zmenší</small></span>
   </label>
   <label class="field"><span>Fotky z akce <small>nepovinné – fotky se zobrazí u akce a ve fotogalerii pod jejím názvem</small></span>
-    <select name="event_id"><?= $eventOptions($filter ?: null, '— Bez akce (obecné fotky vinotéky) —') ?></select></label>
+    <select name="event_id" id="up-event"><?= $eventOptions($filter ?: null, '— Bez akce (obecné fotky vinotéky) —') ?><option value="new">+ Nová akce – zadat název…</option></select></label>
+  <fieldset class="new-event" id="new-event">
+    <legend>Nová akce <small class="muted">– vytvoří se jako proběhlá akce bez rezervací, upravit ji můžete v sekci Akce</small></legend>
+    <div class="field-row field-row-3">
+      <label class="field"><span>Název akce (CZ)</span><input name="new_title_cs" maxlength="200" placeholder="např. Svatomartinská degustace"></label>
+      <label class="field"><span>Název (EN) <small>nepovinné</small></span><input name="new_title_en" maxlength="200"></label>
+      <label class="field"><span>Datum</span><input name="new_date" type="date" max="<?= e(today()) ?>" value="<?= e(today()) ?>"></label>
+    </div>
+  </fieldset>
   <noscript><p class="muted">Bez JavaScriptu najednou max. <?= $maxUploads ?> fotek, celkem do <?= e(ini_size_label('post_max_size')) ?>.</p></noscript>
   <ul class="up-list" hidden></ul>
   <p class="up-summary muted" hidden></p>
@@ -115,10 +167,10 @@ admin_header('Fotogalerie', 'gallery');
 
 <?php if ($allCount): ?>
 <nav class="gal-filter" aria-label="Filtr fotek">
-  <a href="gallery.php"<?= $filter === null ? ' aria-current="page"' : '' ?>>Vše <span><?= $allCount ?></span></a>
-  <a href="gallery.php?event=none"<?= $filter === 0 ? ' aria-current="page"' : '' ?>>Bez akce <span><?= $noneCount ?></span></a>
+  <a href="gallery"<?= $filter === null ? ' aria-current="page"' : '' ?>>Vše <span><?= $allCount ?></span></a>
+  <a href="gallery?event=none"<?= $filter === 0 ? ' aria-current="page"' : '' ?>>Bez akce <span><?= $noneCount ?></span></a>
   <?php foreach ($withPhotos as $ev): ?>
-    <a href="gallery.php?event=<?= (int) $ev['id'] ?>"<?= $filter === (int) $ev['id'] ? ' aria-current="page"' : '' ?>><?= e(fmt_date($ev['date']) . ' · ' . $ev['title_cs']) ?> <span><?= (int) $ev['photos'] ?></span></a>
+    <a href="gallery?event=<?= (int) $ev['id'] ?>"<?= $filter === (int) $ev['id'] ? ' aria-current="page"' : '' ?>><?= e(fmt_date($ev['date']) . ' · ' . $ev['title_cs']) ?> <span><?= (int) $ev['photos'] ?></span></a>
   <?php endforeach; ?>
 </nav>
 <?php endif; ?>
@@ -149,5 +201,5 @@ admin_header('Fotogalerie', 'gallery');
   <?php endforeach; ?>
 </div>
 <?php endif; ?>
-<script src="../assets/js/gallery-upload.js?v=1" defer></script>
+<script src="../assets/js/gallery-upload.js?v=2" defer></script>
 <?php admin_footer();
