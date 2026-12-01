@@ -77,7 +77,7 @@ require ROOT . '/inc/header.php';
       <a class="link" href="events"><?= e(t('events.all')) ?> →</a>
     </div>
     <?php if (!$events): ?>
-      <p class="empty"><?= e(t('events.none')) ?> <a href="private"><?= e(t('nav.private')) ?> →</a></p>
+      <p class="empty"><?= e(t('events.none')) ?><?php if (private_enabled()): ?> <a href="private"><?= e(t('nav.private')) ?> →</a><?php endif; ?></p>
     <?php else: ?>
       <div class="event-grid">
         <?php foreach ($events as $ev) { require ROOT . '/inc/event-card.php'; } ?>
@@ -102,7 +102,7 @@ require ROOT . '/inc/header.php';
         <div>
           <h3><?= e(t('services.private.title')) ?></h3>
           <p><?= e(t('services.private.text')) ?></p>
-          <a class="link" href="private"><?= e(t('services.private.cta')) ?> →</a>
+          <?php if (private_enabled()): ?><a class="link" href="private"><?= e(t('services.private.cta')) ?> →</a><?php endif; ?>
         </div>
       </div>
       <?php if (voucher_cfg()['enabled']): ?>

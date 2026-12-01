@@ -13,6 +13,9 @@ $nav = [
     'gallery' => ['galerie', t('nav.gallery')],
     'contact' => ['./#kontakt', t('nav.contact')],
 ];
+if (!private_enabled()) {
+    unset($nav['private']);
+}
 if (!voucher_cfg()['enabled']) {
     unset($nav['vouchers']);
 }

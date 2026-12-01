@@ -14,9 +14,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'test_mail') {
         $me = current_admin();
-        $ok = send_mail($me['email'], '[' . cfg('site_name') . '] Testovací e-mail',
+        $to = post('test_to', 190);
+        if ($to === '') {
+            $to = $me['email'];
+        } elseif (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            flash('error', 'Neplatná e-mailová adresa pro testovací e-mail.');
+            redirect('settings#notifikace');
+        }
+        $ok = send_mail($to, '[' . cfg('site_name') . '] Testovací e-mail',
             "Dobrý den,\n\ntoto je testovací e-mail z administrace webu " . site_url() . ".\nPokud ho čtete, odesílání e-mailů funguje.\n");
-        $ok ? flash('success', "Testovací e-mail odeslán na {$me['email']}. Zkontrolujte schránku (i spam).")
+        $ok ? flash('success', "Testovací e-mail odeslán na {$to}. Zkontrolujte schránku (i spam).")
             : flash('error', 'E-mail se nepodařilo odeslat' . (!empty($GLOBALS['smtp_error']) ? ' – SMTP: ' . $GLOBALS['smtp_error'] : '. Zkontrolujte mail_from a smtp v config.php.'));
         redirect('settings#notifikace');
     }
@@ -65,6 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'recaptcha_secret' => post('recaptcha_secret', 100) !== '' ? post('recaptcha_secret', 100) : (string) setting('recaptcha_secret', ''),
         'recaptcha_score'  => max(0.1, min(0.9, (float) str_replace(',', '.', post('recaptcha_score', 5) ?: '0.5'))),
         'site_url'         => rtrim(post('site_url', 200), '/'),
+        'private_enabled'  => !empty($_POST['private_enabled']),
         'private_area'     => post('private_area', 10),
         'operator_name'    => post('operator_name', 200),
         'operator_ico'     => post('operator_ico', 20),
@@ -294,7 +302,11 @@ admin_header('Nastavení', 'settings');
     <p class="muted small">Odesílatel: <code><?= e((string) cfg('mail_from') ?: 'nenastaven (mail_from v config.php)') ?></code>
       <?= !empty(cfg('smtp')['host']) ? '· přes SMTP <code>' . e(cfg('smtp')['host']) . '</code>' : '· přes PHP mail()' ?>
       · odpovědi na <code><?= e((string) cfg('mail_reply_to')) ?></code>. Hosté zároveň dostávají potvrzení o přijetí rezervace.</p>
-    <button class="btn btn-sm btn-outline" form="test-mail-form">Poslat testovací e-mail sobě</button>
+    <div class="test-mail-row" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <input type="email" name="test_to" form="test-mail-form" maxlength="190" placeholder="<?= e(current_admin()['email']) ?>" aria-label="Adresa pro testovací e-mail" style="max-width:320px">
+      <button class="btn btn-sm btn-outline" form="test-mail-form">Poslat testovací e-mail</button>
+    </div>
+    <p class="muted small">Prázdné = pošle se na váš e-mail (<?= e(current_admin()['email']) ?>). Pro kontrolu doručitelnosti můžete zadat adresu z <a href="https://www.mail-tester.com/" target="_blank" rel="noopener">mail-tester.com</a>.</p>
     <?php if ($mailLog): ?>
       <details class="mail-log">
         <summary class="txt-err small">Poslední chyby odesílání (<?= count($mailLog) ?>)</summary>
@@ -340,6 +352,7 @@ admin_header('Nastavení', 'settings');
 
   <section class="card" id="soukrome">
     <h2 class="adm-h2">Soukromé akce</h2>
+    <label class="check"><input type="checkbox" name="private_enabled" value="1"<?= private_enabled() ? ' checked' : '' ?>><span><strong>Zobrazovat stránku Soukromé akce</strong> (stránka <a href="../private" target="_blank" rel="noopener">/private</a> s poptávkovým formulářem; vypnuto = stránka i odkazy na ni jsou skryté)</span></label>
     <div class="field-row">
       <label class="field"><span>Plocha prostoru (m²)</span><input name="private_area" value="<?= $v('private_area', '50') ?>" style="max-width:140px"></label>
       <label class="field"><span>Cena pronájmu</span><input name="private_price" value="<?= $v('private_price', '7 000 Kč') ?>" placeholder="7 000 Kč"></label>

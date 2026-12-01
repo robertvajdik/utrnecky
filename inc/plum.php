@@ -42,7 +42,7 @@ function hero_photo(): ?array
 {
     $saved = setting('hero_photo');
     if ($saved === null) {
-        // default photo: "Pflaumen" by Dinkum, Wikimedia Commons, CC0 (cropped)
+        // default photo: "Bottle and glass of red wine" by congerdesign, Wikimedia Commons, CC0 (cropped)
         $path = 'assets/img/plum.jpg';
         $round = (bool) setting('hero_photo_round', true);
     } else {

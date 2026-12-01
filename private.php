@@ -1,6 +1,10 @@
 <?php
 require __DIR__ . '/inc/bootstrap.php';
 
+if (!private_enabled()) {
+    not_found();
+}
+
 $maxGuests = (int) cfg('max_guests_private');
 $errors = [];
 $old = ['type' => $_GET['type'] ?? 'christmas', 'date' => '', 'guests' => '', 'name' => '', 'email' => '', 'phone' => '', 'message' => '', 'catering' => ''];

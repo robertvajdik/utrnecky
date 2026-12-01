@@ -109,7 +109,7 @@ require ROOT . '/inc/header.php';
         <p><?= e(t('events.closed')) ?></p>
       <?php elseif ($left <= 0): ?>
         <p class="seats full"><?= e(t('events.sold_out')) ?></p>
-        <p><a href="private"><?= e(t('nav.private')) ?> →</a></p>
+        <?php if (private_enabled()): ?><p><a href="private"><?= e(t('nav.private')) ?> →</a></p><?php endif; ?>
       <?php else: ?>
         <p class="seats"><?= e(t('events.seats_left', ['n' => $left])) ?></p>
         <?php if ($errors): ?><div class="alert alert-error" role="alert"><?= e($errors['_'] ?? t('err.form')) ?></div><?php endif; ?>

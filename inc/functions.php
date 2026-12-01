@@ -261,7 +261,10 @@ function build_sitemap(): string
 {
     $base = site_url() . '/';
     $pages = [['', 'weekly', '1.0'], ['rezervace', 'weekly', '0.9'], ['menu', 'monthly', '0.9'],
-              ['events', 'weekly', '0.8'], ['private', 'monthly', '0.7'], ['gdpr', 'yearly', '0.2']];
+              ['events', 'weekly', '0.8'], ['gdpr', 'yearly', '0.2']];
+    if (private_enabled()) {
+        $pages[] = ['private', 'monthly', '0.7'];
+    }
     if (voucher_cfg()['enabled']) {
         $pages[] = ['poukazy', 'monthly', '0.7'];
     }
@@ -465,6 +468,12 @@ function redirect(string $url): never
 {
     header('Location: ' . $url, true, 303);
     exit;
+}
+
+/** Is the Private events page (/private) switched on? (admin → Nastavení → Soukromé akce) */
+function private_enabled(): bool
+{
+    return (bool) setting('private_enabled', false);
 }
 
 function not_found(): never

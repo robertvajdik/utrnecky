@@ -17,7 +17,7 @@ require ROOT . '/inc/header.php';
 <section class="section">
   <div class="wrap">
     <?php if (!$events): ?>
-      <p class="empty"><?= e(t('events.none')) ?> <a href="private"><?= e(t('nav.private')) ?> →</a></p>
+      <p class="empty"><?= e(t('events.none')) ?><?php if (private_enabled()): ?> <a href="private"><?= e(t('nav.private')) ?> →</a><?php endif; ?></p>
     <?php else: ?>
       <div class="event-grid">
         <?php foreach ($events as $ev) { require ROOT . '/inc/event-card.php'; } ?>

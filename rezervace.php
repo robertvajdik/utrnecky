@@ -130,7 +130,7 @@ require ROOT . '/inc/header.php';
             <label class="chip"><input type="radio" name="duration" value="<?= $d ?>"<?= $d === $selDur ? ' checked' : '' ?>><span><?= e(fmt_duration($d)) ?></span></label>
           <?php endforeach; ?>
         </fieldset>
-        <p class="muted small"><?= e(t('tb.bigger', ['n' => $cfg['max_guests']])) ?> <a href="private"><?= e(t('nav.private')) ?> →</a></p>
+        <p class="muted small"><?= e(t('tb.bigger', ['n' => $cfg['max_guests']])) ?><?php if (private_enabled()): ?> <a href="private"><?= e(t('nav.private')) ?> →</a><?php endif; ?></p>
 
         <h2 class="step-h"><span>2</span><?= e(t('tb.step2')) ?></h2>
         <fieldset class="chips time-chips" id="tb-times"<?= $field('time') ?>>
