@@ -50,6 +50,7 @@ $canonical = with_lang($selfUrl, lang());
   <title><?= e($seo['title']) ?></title>
   <meta name="description" content="<?= e($seo['description']) ?>">
   <?php if ($seo['keywords'] !== ''): ?><meta name="keywords" content="<?= e($seo['keywords']) ?>"><?php endif; ?>
+  <meta name="author" content="Ing. Robert Vajdík">
   <meta name="robots" content="<?= e($seo['robots']) ?>">
   <?php if (seo_gsc_code()): ?><meta name="google-site-verification" content="<?= e(seo_gsc_code()) ?>"><?php endif; ?>
   <meta property="og:type" content="<?= $seoKey === 'event' ? 'article' : 'website' ?>">
@@ -70,6 +71,8 @@ $canonical = with_lang($selfUrl, lang());
   <link rel="alternate" hreflang="x-default" href="<?= e(with_lang($selfUrl, 'cs')) ?>">
   <link rel="canonical" href="<?= e($canonical) ?>">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="<?= e(cfg('site_name')) ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">

@@ -163,11 +163,12 @@ require ROOT . '/inc/header.php';
 
 <section class="section" id="kontakt">
   <div class="wrap two-col contact">
-    <div>
+    <div itemscope itemtype="https://schema.org/BarOrPub" itemid="<?= e(site_url()) ?>/#business">
+      <link itemprop="url" href="<?= e(site_url()) ?>/">
       <h2 class="h2"><?= e(t('map.title')) ?></h2>
-      <p class="contact-line"><strong><?= e(cfg('site_name')) ?></strong><br><?= address_html() ?></p>
+      <p class="contact-line"><strong itemprop="name"><?= e(cfg('site_name')) ?></strong><br><?= address_structured('microdata') ?></p>
       <?php if (cfg('contact_name')): ?><p class="contact-line contact-person"><?= e(cfg('contact_name')) ?></p><?php endif; ?>
-      <?php if (cfg('phone')): ?><p class="contact-line"><?= protected_contact('phone') ?></p><?php endif; ?>
+      <?php if (cfg('phone')): ?><p class="contact-line"><meta itemprop="telephone" content="<?= e(preg_replace('/[^+0-9]/', '', (string) cfg('phone'))) ?>"><?= protected_contact('phone') ?></p><?php endif; ?>
       <?php if (cfg('whatsapp')): ?><p class="contact-line wa-line"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19L4 20z"/><path class="fill" d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z"/></svg><?= protected_contact('whatsapp') ?></p><?php endif; ?>
       <?php if (cfg('email')): ?><p class="contact-line"><?= protected_contact('email') ?></p><?php endif; ?>
       <h3 class="footer-h contact-h"><?= e(t('info.hours')) ?></h3>

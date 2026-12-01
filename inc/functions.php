@@ -649,6 +649,28 @@ function protected_contact(string $type, string $class = ''): string
     return '<a class="protected ' . e($class) . '" href="#" rel="nofollow" data-x="' . base64_encode(strrev($href)) . '" data-y="' . base64_encode(strrev($v)) . '">' . $fallback . '</a>';
 }
 
+/**
+ * Address as schema.org PostalAddress, rendered like address_html().
+ * $syntax 'rdfa' (inside an element with vocab="https://schema.org/") or 'microdata' (inside an itemscope).
+ */
+function address_structured(string $syntax = 'rdfa'): string
+{
+    $md = $syntax === 'microdata';
+    $p = fn(string $name) => $md ? 'itemprop="' . $name . '"' : 'property="' . $name . '"';
+    $parts = array_map('trim', explode(',', (string) cfg('address'), 2));
+    $html = '<span ' . $p('streetAddress') . '>' . e($parts[0]) . '</span>';
+    if (isset($parts[1])) {
+        $html .= '<br>';
+        if (preg_match('/^(\d{3}\s?\d{2})\s+(.+)$/u', $parts[1], $m)) {
+            $html .= '<span ' . $p('postalCode') . '>' . e($m[1]) . '</span> <span ' . $p('addressLocality') . '>' . e($m[2]) . '</span>';
+        } else {
+            $html .= '<span ' . $p('addressLocality') . '>' . e($parts[1]) . '</span>';
+        }
+    }
+    $scope = $md ? 'itemprop="address" itemscope itemtype="https://schema.org/PostalAddress"' : 'property="address" typeof="PostalAddress"';
+    return '<span ' . $scope . '>' . $html . '<meta ' . $p('addressCountry') . ' content="CZ"></span>';
+}
+
 /** Address on two lines: "Jindřicha Pruchy 76<br>686 01 Uherské Hradiště" (split at the first comma). */
 function address_html(): string
 {

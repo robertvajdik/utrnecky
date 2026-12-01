@@ -59,9 +59,8 @@ function ld_business(): array
     if (cfg('phone')) {
         $data['telephone'] = preg_replace('/[^+0-9]/', '', (string) cfg('phone'));
     }
-    if (cfg('email')) {
-        $data['email'] = cfg('email');
-    }
+    // e-mail deliberately left out: it would sit in the page as plain text for harvesters
+    // (on the page it is only rendered encoded via protected_contact())
     $same = array_values(array_filter([(string) setting('instagram', ''), (string) setting('facebook', '')]));
     if ($same) {
         $data['sameAs'] = $same;

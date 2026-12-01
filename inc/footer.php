@@ -13,12 +13,14 @@
       <h3 class="footer-h"><?= e(t('info.hours')) ?></h3>
       <?= hours_html('hours hours-dark') ?>
     </div>
-    <div>
+    <div vocab="https://schema.org/" typeof="BarOrPub" resource="<?= e(site_url()) ?>/#business">
+      <meta property="name" content="<?= e(cfg('site_name')) ?>">
+      <link property="url" href="<?= e(site_url()) ?>/">
       <h3 class="footer-h"><?= e(t('info.contact')) ?></h3>
       <p>
-        <?= address_html() ?>
+        <?= address_structured('rdfa') ?>
         <?php if (cfg('contact_name')): ?><br><?= e(cfg('contact_name')) ?><?php endif; ?>
-        <?php if (cfg('phone')): ?><br><?= protected_contact('phone') ?><?php endif; ?>
+        <?php if (cfg('phone')): ?><meta property="telephone" content="<?= e(preg_replace('/[^+0-9]/', '', (string) cfg('phone'))) ?>"><br><?= protected_contact('phone') ?><?php endif; ?>
         <?php if (cfg('whatsapp')): ?><br><span class="wa-line"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.4 19L4 20z"/><path class="fill" d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z"/></svg><?= protected_contact('whatsapp') ?></span><?php endif; ?>
         <?php if (cfg('email')): ?><br><?= protected_contact('email') ?><?php endif; ?>
       </p>
