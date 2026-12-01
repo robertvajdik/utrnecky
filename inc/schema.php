@@ -51,7 +51,7 @@ function ld_business(): array
         'geo'         => !empty($GLOBALS['config']['geo']) ? ['@type' => 'GeoCoordinates', 'latitude' => $GLOBALS['config']['geo']['lat'], 'longitude' => $GLOBALS['config']['geo']['lng']] : null,
         'openingHoursSpecification' => $hours,
         'hasMenu'     => $base . '/menu',
-        'paymentAccepted'     => 'Cash, QR payment',
+        'paymentAccepted'     => 'Cash, Credit Card, Debit Card, QR payment',
         'currenciesAccepted'  => 'CZK',
         'acceptsReservations' => true,
         'amenityFeature' => [['@type' => 'LocationFeatureSpecification', 'name' => 'Wheelchair accessible', 'value' => true]],

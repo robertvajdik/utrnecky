@@ -14,6 +14,8 @@ if (!isset($_GET['lang']) && in_array($v['lang'], LANGS, true)) {
 $isAdmin = !empty($_SESSION['admin_id']);
 $ready = in_array($v['status'], ['paid', 'sent', 'redeemed'], true) || ($isAdmin && $v['status'] !== 'cancelled');
 $used = voucher_redeemed($v);
+$bw = !empty($_GET['bw']); // black & white print version
+$modeUrl = fn(bool $b) => 'poukaz?' . http_build_query(['t' => $token] + ($b ? ['bw' => 1] : []));
 $valid = $v['valid_until'] ?: date('Y-m-d', strtotime('+' . voucher_cfg()['months'] . ' months'));
 ?>
 <!doctype html>
@@ -27,9 +29,9 @@ $valid = $v['valid_until'] ?: date('Y-m-d', strtotime('+' . voucher_cfg()['month
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=37">
+  <link rel="stylesheet" href="assets/css/style.css?v=38">
 </head>
-<body class="vprint-page">
+<body class="vprint-page<?= $bw ? ' vprint-bw' : '' ?>">
 <?php if (!$ready): ?>
   <main class="vprint-wait card">
     <img src="assets/img/logo-480.png" width="240" height="95" alt="<?= e(cfg('site_name')) ?>">
@@ -45,6 +47,10 @@ $valid = $v['valid_until'] ?: date('Y-m-d', strtotime('+' . voucher_cfg()['month
 <?php else: ?>
   <div class="vprint-bar">
     <?php if ($isAdmin && !in_array($v['status'], ['paid', 'sent', 'redeemed'], true)): ?><span class="pill">Náhled – zatím nezaplaceno</span><?php endif; ?>
+    <nav class="vprint-mode" aria-label="<?= e(t('vprint.mode')) ?>">
+      <a href="<?= e($modeUrl(false)) ?>"<?= !$bw ? ' aria-current="true"' : '' ?>><?= e(t('vprint.color')) ?></a>
+      <a href="<?= e($modeUrl(true)) ?>"<?= $bw ? ' aria-current="true"' : '' ?>><?= e(t('vprint.bw')) ?></a>
+    </nav>
     <button class="btn" type="button" onclick="window.print()"><?= e(t('vprint.print')) ?></button>
   </div>
   <?php foreach (voucher_codes($v) as $code): ?>

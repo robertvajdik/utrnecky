@@ -693,6 +693,17 @@ html { -webkit-tap-highlight-color: transparent; }
 .vprint-meta dd { margin: 0; font-weight: 600; font-size: .92rem; }
 .vprint-code { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem !important; letter-spacing: .06em; color: var(--navy-800); }
 .vprint.is-used { opacity: .5; }
+.vprint-mode { display: inline-flex; border: 1px solid var(--blue-100); border-radius: 999px; background: #fff; padding: 3px; }
+.vprint-mode a { padding: .45rem 1rem; border-radius: 999px; font-weight: 600; font-size: .9rem; color: var(--navy-800); text-decoration: none; }
+.vprint-mode a[aria-current] { background: var(--navy-800); color: #fff; }
+/* black & white version: white side panel, grayscale photo, black text (toner-friendly) */
+.vprint-bw .vprint { box-shadow: 0 0 0 1px #000; }
+.vprint-bw .vprint-side { background: #fff; border-right: 1px solid #000; }
+.vprint-bw .vprint-side img, .vprint-bw .vprint-side svg, .vprint-bw .vprint-logo { filter: grayscale(1) contrast(1.1); }
+.vprint-bw .vprint-main { border-color: #000; }
+.vprint-bw .vprint-meta { border-top-color: #000; }
+.vprint-bw .vprint-kicker, .vprint-bw .vprint-meta dt { color: #444; }
+.vprint-bw .vprint-value, .vprint-bw .vprint-value small, .vprint-bw .vprint-ded, .vprint-bw .vprint-code, .vprint-bw .vprint-for, .vprint-bw .vprint-meta dd { color: #000; }
 @media (max-width: 600px) {
   .vprint { grid-template-columns: 1fr; aspect-ratio: auto; }
   .vprint-side { padding: 1rem; }
@@ -704,4 +715,5 @@ html { -webkit-tap-highlight-color: transparent; }
   .vprint-bar { display: none; }
   .vprint { width: 210mm; height: 148mm; max-width: none; aspect-ratio: auto; margin: 0; box-shadow: none; border-radius: 0; }
   .vprint-side, .voucher-preview { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .vprint-bw .vprint { box-shadow: none; border: 1px solid #000; box-sizing: border-box; }
 }

@@ -61,6 +61,7 @@ require ROOT . '/inc/header.php';
       <h2 class="info-h"><?= e(t('info.payment')) ?></h2>
       <ul class="pay-list">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg><?= e(t('pay.cash')) ?></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><?= e(t('pay.card')) ?></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg><?= e(t('pay.qr')) ?></li>
       </ul>
     </div>
