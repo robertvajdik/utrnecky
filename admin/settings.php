@@ -64,6 +64,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'whatsapp'  => post('whatsapp', 40),
         'email'     => post('email', 190),
         'map_query' => post('map_query', 200),
+        'map_geo'   => post('map_geo', 500),
+        'map_url'   => post('map_url', 300),
         'instagram' => post('instagram', 300),
         'facebook'  => post('facebook', 300),
 
@@ -127,6 +129,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['instagram' => 'Instagram', 'facebook' => 'Facebook'] as $k => $l) {
         if ($new[$k] !== '' && !preg_match('~^https://[^\s"<>]+$~', $new[$k])) $errors[] = "$l: zadejte celou adresu začínající https://";
     }
+    if ($new['map_geo'] !== '') {
+        $g = parse_geo($new['map_geo']);
+        if ($g) $new['map_geo'] = $g['lat'] . ', ' . $g['lng'];
+        else $errors[] = 'GPS souřadnice: zadejte např. 49.0702956, 17.458466 (nebo vložte odkaz z Google Map se souřadnicemi).';
+    }
+    if ($new['map_url'] !== '' && !preg_match('~^https://[^\s"<>]+$~', $new['map_url'])) $errors[] = 'Odkaz na Google Mapy: zadejte celou adresu začínající https://';
     if ($new['ga_id'] !== '' && !preg_match('/^G-[A-Z0-9]{4,20}$/', $new['ga_id'])) $errors[] = 'Google Analytics: ID má tvar G-XXXXXXXXXX.';
     if ($new['site_url'] !== '' && !preg_match('~^https?://[a-z0-9.\-]+(:\d+)?(/[^\s]*)?$~i', $new['site_url'])) $errors[] = 'Adresa webu musí začínat http:// nebo https://';
     if (!$new['voucher_amounts']) $errors[] = 'Dárkové poukazy: zadejte aspoň jednu hodnotu (např. 1000, 2000, 3000).';
@@ -224,6 +232,10 @@ admin_header('Nastavení', 'settings');
       <label class="field"><span>Hledání na Google Maps <small>(prázdné = adresa)</small></span><input name="map_query" value="<?= $v('map_query') ?>" placeholder="<?= e(cfg('address')) ?>"></label>
     </div>
     <div class="field-row">
+      <label class="field"><span>GPS souřadnice vchodu <small>(prázdné = z config.php)</small></span><input name="map_geo" value="<?= $v('map_geo') ?>" placeholder="<?= ($g = $GLOBALS['config']['geo'] ?? null) ? e($g['lat'] . ', ' . $g['lng']) : '49.0702956, 17.458466' ?>"></label>
+      <label class="field"><span>Odkaz „Otevřít v Google Mapách“ <small>(prázdné = z config.php)</small></span><input name="map_url" type="url" value="<?= $v('map_url') ?>" placeholder="<?= e((string) ($GLOBALS['config']['map_url'] ?? 'https://maps.app.goo.gl/…')) ?>"></label>
+    </div>
+    <div class="field-row">
       <label class="field"><span>Kontaktní osoba</span><input name="contact_name" value="<?= $v('contact_name', cfg('contact_name')) ?>"></label>
     </div>
     <div class="field-row">
@@ -236,9 +248,10 @@ admin_header('Nastavení', 'settings');
       <label class="field"><span>Facebook</span><input name="facebook" type="url" value="<?= $v('facebook') ?>" placeholder="https://www.facebook.com/…"></label>
     </div>
     <div class="map-preview">
-      <iframe title="Náhled mapy" src="https://maps.google.com/maps?q=<?= e(urlencode(map_query())) ?>&amp;z=16&amp;output=embed&amp;hl=cs" loading="lazy"></iframe>
+      <iframe title="Náhled mapy" src="https://maps.google.com/maps?q=<?= e(map_target()) ?>&amp;z=17&amp;output=embed&amp;hl=cs" loading="lazy"></iframe>
     </div>
-    <p class="muted small">Náhled mapy podle uložené adresy. Pokud špendlík neukazuje přesně, zadejte do pole „Hledání na Google Maps“ přesný název podniku z Google nebo GPS souřadnice (např. <code>49.0698, 17.4597</code>).</p>
+    <p class="muted small">Náhled mapy podle uložených GPS souřadnic (bez nich podle adresy). Souřadnice určují špendlík na webu i cíl navigace – v Google Mapách klikněte pravým tlačítkem na vchod a zkopírujte čísla (např. <code>49.0702956, 17.458466</code>), nebo vložte celý odkaz z adresního řádku. Odkaz „Otevřít v Google Mapách“ získáte v Google Mapách přes Sdílet → Kopírovat odkaz.<br>
+      Aktuálně: <a href="<?= e(map_route_url()) ?>" target="_blank" rel="noopener">navigace</a> · <a href="<?= e(map_place_url()) ?>" target="_blank" rel="noopener">otevřít v Google Mapách</a></p>
   </section>
 
   <section class="card" id="ga">

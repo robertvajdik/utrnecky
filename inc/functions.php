@@ -157,10 +157,30 @@ function map_query(): string
     return $addr !== '' ? $addr : (string) $GLOBALS['config']['map_query'];
 }
 
+/** Parse "49.07, 17.45" (or a Google Maps link with @lat,lng / !3dlat!4dlng) into ['lat'=>, 'lng'=>] */
+function parse_geo(string $s): ?array
+{
+    if (preg_match('~!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)~', $s, $m)
+        || preg_match('~@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)~', $s, $m)
+        || preg_match('~^\s*(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)\s*$~', $s, $m)) {
+        $lat = (float) str_replace(',', '.', $m[1]);
+        $lng = (float) str_replace(',', '.', $m[2]);
+        if (abs($lat) <= 90 && abs($lng) <= 180) return ['lat' => $lat, 'lng' => $lng];
+    }
+    return null;
+}
+
+/** Exact entrance position: admin setting, else config.php, else null */
+function map_geo(): ?array
+{
+    $g = parse_geo((string) setting('map_geo', ''));
+    return $g ?: ($GLOBALS['config']['geo'] ?? null);
+}
+
 /** URL-encoded target for map embed/navigation: exact coordinates when configured, else the address */
 function map_target(): string
 {
-    $geo = $GLOBALS['config']['geo'] ?? null;
+    $geo = map_geo();
     if ($geo) return $geo['lat'] . ',' . $geo['lng'];
     return urlencode((string) cfg('address') ?: map_query());
 }
@@ -174,7 +194,7 @@ function map_route_url(): string
 /** "Open in Google Maps" – the shared place link when configured, else a search for the target */
 function map_place_url(): string
 {
-    $url = (string) ($GLOBALS['config']['map_url'] ?? '');
+    $url = (string) setting('map_url', '') ?: (string) ($GLOBALS['config']['map_url'] ?? '');
     return $url !== '' ? $url : 'https://www.google.com/maps/search/?api=1&query=' . map_target();
 }
 

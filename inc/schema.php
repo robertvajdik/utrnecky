@@ -48,7 +48,7 @@ function ld_business(): array
         'logo'        => $base . '/assets/img/logo-1200.png',
         'address'     => ld_address(),
         'hasMap'      => map_place_url(),
-        'geo'         => !empty($GLOBALS['config']['geo']) ? ['@type' => 'GeoCoordinates', 'latitude' => $GLOBALS['config']['geo']['lat'], 'longitude' => $GLOBALS['config']['geo']['lng']] : null,
+        'geo'         => ($g = map_geo()) ? ['@type' => 'GeoCoordinates', 'latitude' => $g['lat'], 'longitude' => $g['lng']] : null,
         'openingHoursSpecification' => $hours,
         'hasMenu'     => $base . '/menu',
         'paymentAccepted'     => 'Cash, Credit Card, Debit Card, QR payment',
