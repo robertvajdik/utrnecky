@@ -11,8 +11,7 @@ $todayHours = opening_hours()[(int) date('N')];
 $isOpen = !$closure && $todayHours['open'];
 // exact coordinates from config (pin is always right); fallback: street address only –
 // with the bar name Google may pin the old listing instead of the new place
-$geo = $GLOBALS['config']['geo'] ?? null;
-$mapQ = $geo ? $geo['lat'] . ',' . $geo['lng'] : urlencode((string) cfg('address') ?: map_query());
+$mapQ = map_target();
 
 require ROOT . '/inc/header.php';
 ?>
@@ -174,8 +173,8 @@ require ROOT . '/inc/header.php';
       <h3 class="footer-h contact-h"><?= e(t('info.hours')) ?></h3>
       <?= hours_html() ?>
       <div class="contact-actions">
-        <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=<?= e($mapQ) ?>" target="_blank" rel="noopener"><?= e(t('map.navigate')) ?></a>
-        <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&amp;query=<?= e($mapQ) ?>" target="_blank" rel="noopener"><?= e(t('map.open')) ?></a>
+        <a class="btn" href="<?= e(map_route_url()) ?>" target="_blank" rel="noopener"><?= e(t('map.navigate')) ?></a>
+        <a class="btn btn-outline" href="<?= e(map_place_url()) ?>" target="_blank" rel="noopener"><?= e(t('map.open')) ?></a>
       </div>
       <?= social_links('contact-social') ?>
     </div>

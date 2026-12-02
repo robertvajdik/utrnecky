@@ -49,7 +49,7 @@
     <a class="protected" href="#" rel="nofollow" data-x="<?= base64_encode(strrev('tel:' . preg_replace('/[^+0-9]/', '', (string) cfg('phone')))) ?>" data-y="<?= base64_encode(strrev(t('mb.call'))) ?>"><?= e(t('mb.call')) ?></a>
   <?php endif; ?>
   <a href="rezervace" class="mb-main"<?= ($active ?? '') === 'booking' ? ' aria-current="page"' : '' ?>><?= e(t('mb.book')) ?></a>
-  <a href="https://www.google.com/maps/dir/?api=1&amp;destination=<?= e(urlencode(map_query())) ?>" target="_blank" rel="noopener"><?= e(t('mb.route')) ?></a>
+  <a href="<?= e(map_route_url()) ?>" target="_blank" rel="noopener"><?= e(t('mb.route')) ?></a>
 </nav>
 <script src="assets/js/main.js?v=13" defer></script>
 </body>

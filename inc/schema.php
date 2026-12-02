@@ -47,7 +47,7 @@ function ld_business(): array
         'image'       => $photo ? ld_abs($photo['url']) : $base . '/assets/favicon.svg',
         'logo'        => $base . '/assets/img/logo-1200.png',
         'address'     => ld_address(),
-        'hasMap'      => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(map_query()),
+        'hasMap'      => map_place_url(),
         'geo'         => !empty($GLOBALS['config']['geo']) ? ['@type' => 'GeoCoordinates', 'latitude' => $GLOBALS['config']['geo']['lat'], 'longitude' => $GLOBALS['config']['geo']['lng']] : null,
         'openingHoursSpecification' => $hours,
         'hasMenu'     => $base . '/menu',

@@ -157,6 +157,27 @@ function map_query(): string
     return $addr !== '' ? $addr : (string) $GLOBALS['config']['map_query'];
 }
 
+/** URL-encoded target for map embed/navigation: exact coordinates when configured, else the address */
+function map_target(): string
+{
+    $geo = $GLOBALS['config']['geo'] ?? null;
+    if ($geo) return $geo['lat'] . ',' . $geo['lng'];
+    return urlencode((string) cfg('address') ?: map_query());
+}
+
+/** Navigation link (desktop and mobile; Google Maps app opens it with route to the pin) */
+function map_route_url(): string
+{
+    return 'https://www.google.com/maps/dir/?api=1&destination=' . map_target();
+}
+
+/** "Open in Google Maps" – the shared place link when configured, else a search for the target */
+function map_place_url(): string
+{
+    $url = (string) ($GLOBALS['config']['map_url'] ?? '');
+    return $url !== '' ? $url : 'https://www.google.com/maps/search/?api=1&query=' . map_target();
+}
+
 /* ---------- reCAPTCHA v3 ---------- */
 
 function recaptcha_site_key(): string

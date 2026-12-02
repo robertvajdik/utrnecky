@@ -16,8 +16,9 @@ return [
     'whatsapp'  => '+420 732 746 817',          // číslo pro WhatsApp (prázdné = nezobrazovat)
     'email'     => 'vinoteka@utrnecky.cz',
     'map_query' => 'Jindřicha Pruchy 76, 686 01 Uherské Hradiště',
-    // přesná poloha vchodu (mapa, navigace, Google) – z odkazu https://maps.app.goo.gl/JN9KP6cdo9asdk9i9
+    // přesná poloha vchodu (mapa, navigace na webu i v mobilu) – z odkazu map_url
     'geo'       => ['lat' => 49.0702956, 'lng' => 17.458466],
+    'map_url'   => 'https://maps.app.goo.gl/mSeuJbMUfrhTyjkw8',   // tlačítko „Otevřít v Google Mapách“
 
     // E-mailové notifikace (prázdné = neposílat)
     'notify_email' => 'vinoteka@utrnecky.cz',   // kam chodí nové rezervace a poptávky
