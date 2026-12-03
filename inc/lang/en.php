@@ -290,4 +290,8 @@ U Trnečky",
     'vprint.pending_shop' => 'Pick up and pay for the voucher at the wine bar.',
     'vprint.cancelled' => 'This order has been cancelled.',
     'vprint.used'    => 'redeemed',
+    'maint.script' => 'See you soon',
+    'maint.title' => 'Website coming soon',
+    'maint.text' => 'We are preparing a new website for our wine bar. In the meantime, drop by in person – we look forward to seeing you.',
+    'maint.admin_bar' => 'Maintenance mode is on – visitors only see the coming-soon page with address and map.',
 ];

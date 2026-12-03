@@ -290,4 +290,8 @@ U Trnečky",
     'vprint.pending_shop' => 'Poukaz si vyzvedněte a zaplaťte ve vinotéce.',
     'vprint.cancelled' => 'Tato objednávka byla zrušena.',
     'vprint.used'    => 'uplatněno',
+    'maint.script' => 'Brzy na viděnou',
+    'maint.title' => 'Web připravujeme',
+    'maint.text' => 'Nové stránky vinotéky pro vás právě chystáme. Mezitím se zastavte osobně – rádi vás uvidíme.',
+    'maint.admin_bar' => 'Režim „Web připravujeme“ je zapnutý – návštěvníci vidí jen úvodní stránku s adresou a mapou.',
 ];

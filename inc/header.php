@@ -82,6 +82,9 @@ $canonical = with_lang($selfUrl, lang());
 </head>
 <body class="page-<?= e($active ?: 'other') ?>"<?= ga_id() ? ' data-ga="' . e(ga_id()) . '"' : '' ?>>
 <a class="skip" href="#main"><?= e(t('skip')) ?></a>
+<?php if (setting('maint_on')): ?>
+  <div class="closure-bar is-active" role="status"><div class="wrap"><?= e(t('maint.admin_bar')) ?> <a href="admin/settings#pripravujeme" style="color:inherit">Nastavení</a></div></div>
+<?php endif; ?>
 <?php if ($notice): ?>
   <div class="closure-bar<?= $notice['active'] ? ' is-active' : '' ?>" role="status"><div class="wrap"><?= e(closure_text($notice)) ?></div></div>
 <?php endif; ?>

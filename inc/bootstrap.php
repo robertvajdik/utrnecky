@@ -30,3 +30,12 @@ require ROOT . '/inc/weather.php';
 require ROOT . '/inc/seo.php';
 require ROOT . '/inc/smtp.php';
 require ROOT . '/inc/vouchers.php';
+
+// Maintenance mode ("Web připravujeme"): visitors see only the holding page with address and map.
+// Administration, CLI scripts and logged-in admins are not affected.
+if (PHP_SAPI !== 'cli' && setting('maint_on')
+    && !preg_match('~/(admin|install)/~', (string) ($_SERVER['SCRIPT_NAME'] ?? ''))
+    && empty($_SESSION['admin_id'])) {
+    require ROOT . '/inc/maintenance.php';
+    exit;
+}

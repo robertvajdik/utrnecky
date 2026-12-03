@@ -58,6 +58,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'closed_msg_cs' => post('closed_msg_cs', 200),
         'closed_msg_en' => post('closed_msg_en', 200),
 
+        'maint_on'     => !empty($_POST['maint_on']),
+        'maint_msg_cs' => post('maint_msg_cs', 300),
+        'maint_msg_en' => post('maint_msg_en', 300),
+
         'address'   => post('address', 200),
         'contact_name' => post('contact_name', 120),
         'phone'     => post('phone', 40),
@@ -207,6 +211,16 @@ admin_header('Nastavení', 'settings');
     <div class="field-row">
       <label class="field"><span>Poznámka k otevírací době (CZ) <small>nepovinné</small></span><input name="hours_note_cs" value="<?= $v('hours_note_cs') ?>" placeholder="Např. Soukromé akce i mimo otevírací dobu po domluvě."></label>
       <label class="field"><span>Poznámka (EN)</span><input name="hours_note_en" value="<?= $v('hours_note_en') ?>"></label>
+    </div>
+  </section>
+
+  <section class="card<?= !empty($s['maint_on']) ? ' card-warn' : '' ?>" id="pripravujeme">
+    <h2 class="adm-h2">Web připravujeme (režim údržby)
+      <?php if (!empty($s['maint_on'])): ?><span class="pill new">Zapnuto</span><?php endif; ?></h2>
+    <label class="check"><input type="checkbox" name="maint_on" value="1"<?= !empty($s['maint_on']) ? ' checked' : '' ?>><span><strong>Zapnout „Web připravujeme“</strong> – návštěvníci uvidí jen stránku s adresou, kontaktem, otevírací dobou a mapou. Vy jako přihlášený správce vidíte web normálně (s upozorněním nahoře).</span></label>
+    <div class="field-row">
+      <label class="field"><span>Text (CZ) <small>nepovinné</small></span><input name="maint_msg_cs" value="<?= $v('maint_msg_cs') ?>" placeholder="Nové stránky vinotéky pro vás právě chystáme. Mezitím se zastavte osobně – rádi vás uvidíme."></label>
+      <label class="field"><span>Text (EN)</span><input name="maint_msg_en" value="<?= $v('maint_msg_en') ?>" placeholder="We are preparing a new website for our wine bar. In the meantime, drop by in person."></label>
     </div>
   </section>
 
